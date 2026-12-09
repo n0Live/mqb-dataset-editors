@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>MQB · редакторы параметрии</title>
+<meta name="description" content="Браузерные редакторы параметрии блоков MQB: DCC 14 и FCM 4B. Работают локально, без загрузки файлов на сервер.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23D98E04'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23fff'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#EEF1F4; --panel:#FFFFFF; --ink:#18252E; --muted:#5D6B75; --line:#D5DCE2; --soft:#F5F7F9;
+  --amber:#D98E04; --amber-soft:#FCEBC4; --focus:#1F5FA8; --info-soft:#E3EDF9; --warn:#B9520F; --warn-soft:#FDF0E4;
+  --font:"Bahnschrift","DIN Alternate","DIN 2014","Segoe UI",system-ui,sans-serif;
+  --mono:"Cascadia Mono",Consolas,"SFMono-Regular",Menlo,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--font);min-height:100vh;display:flex;flex-direction:column}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.wrap{width:min(1080px,100% - 32px);margin-inline:auto}
+
+header.top{background:var(--panel);border-bottom:1px solid var(--line)}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;padding:16px 0}
+.brand{display:flex;align-items:center;gap:12px;margin-right:auto;text-decoration:none}
+.lamp{width:14px;height:14px;border-radius:50%;background:var(--amber);box-shadow:0 0 0 4px var(--amber-soft)}
+.brand h1{margin:0;font-size:20px;letter-spacing:.2px;line-height:1.15}
+.brand small{display:block;font-size:12.5px;font-weight:400;color:var(--muted);letter-spacing:0}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.search{position:relative}
+.search input{width:230px;max-width:100%;height:36px;padding:0 12px 0 34px;border:1px solid var(--line);border-radius:8px;background:var(--soft);font:inherit}
+.search input:focus{background:#fff;border-color:var(--focus);outline:none;box-shadow:0 0 0 3px var(--info-soft)}
+.search svg{position:absolute;left:10px;top:50%;translate:0 -50%;width:16px;height:16px;color:var(--muted)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--soft)}
+.seg button{height:34px;padding:0 12px;border:0;background:transparent;font:inherit;font-size:13.5px;color:var(--muted);cursor:pointer}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.seg button:hover:not([aria-pressed="true"]){background:#fff;color:var(--ink)}
+
+main{flex:1;padding:28px 0 8px}
+.lead{margin:0 0 20px;color:var(--muted);max-width:68ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:16px;list-style:none;padding:0;margin:0}
+.card{display:flex;flex-direction:column;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px;text-decoration:none;transition:border-color .15s,box-shadow .15s,transform .15s}
+.card:hover{border-color:var(--amber);box-shadow:0 6px 18px rgba(24,37,46,.08);transform:translateY(-1px)}
+.card .head{display:flex;align-items:center;gap:14px}
+.ico{flex:none;width:48px;height:48px;border-radius:12px;background:var(--amber-soft);color:#8A5A00;display:grid;place-items:center}
+.ico svg{width:28px;height:28px}
+.card h2{margin:0;font-size:19px;line-height:1.2}
+.meta{margin:2px 0 0;font:12.5px/1.3 var(--mono);color:var(--muted)}
+.card p.desc{margin:0;color:#2E3D47}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:12px;padding:2px 9px;border-radius:99px;background:var(--soft);border:1px solid var(--line);color:var(--muted)}
+.go{margin-top:auto;display:inline-flex;align-items:center;gap:6px;font-weight:600;color:var(--focus)}
+.go svg{width:16px;height:16px;transition:translate .15s}
+.card:hover .go svg{translate:3px 0}
+.list{grid-template-columns:1fr}
+.list .card{flex-direction:row;align-items:center;gap:18px;padding:14px 18px}
+.list .card .body{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.list .go{margin:0;white-space:nowrap}
+.empty{display:none;margin:18px 0;color:var(--muted)}
+
+.notes{display:grid;gap:12px;margin:28px 0 0}
+.note{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--focus);border-radius:8px;padding:12px 16px;font-size:14px}
+.note.warn{border-left-color:var(--warn);background:var(--warn-soft)}
+.note b{display:block;margin-bottom:2px}
+
+footer{margin-top:32px;border-top:1px solid var(--line);background:var(--panel);font-size:13px;color:var(--muted)}
+footer .wrap{padding:16px 0;display:flex;flex-wrap:wrap;gap:6px 24px;justify-content:space-between}
+
+@media (max-width:640px){
+  .search input{width:100%}.search{flex:1 1 100%}
+  .list .card{flex-direction:column;align-items:flex-start}
+}
+@media (prefers-reduced-motion:reduce){.card,.go svg{transition:none}.card:hover{transform:none}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="./" aria-label="MQB · редакторы параметрии">
+      <span class="lamp" aria-hidden="true"></span>
+      <h1><span data-ru="Редакторы параметрии" data-en="Parametrization editors">Редакторы параметрии</span><small>MQB</small></h1>
+    </a>
+    <div class="tools">
+      <label class="search">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="9" r="5.5"/><path d="m13.5 13.5 4 4"/></svg>
+        <input id="q" type="search" autocomplete="off" data-ph-ru="Поиск редактора…" data-ph-en="Search editors…" placeholder="Поиск редактора…" aria-label="Поиск">
+      </label>
+      <div class="seg" role="group" aria-label="Вид">
+        <button type="button" id="vGrid" aria-pressed="true" data-ru="Плитки" data-en="Grid">Плитки</button>
+        <button type="button" id="vList" aria-pressed="false" data-ru="Список" data-en="List">Список</button>
+      </div>
+      <div class="seg" role="group" aria-label="Язык / Language">
+        <button type="button" id="lRu" aria-pressed="true">RU</button>
+        <button type="button" id="lEn" aria-pressed="false">EN</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <p class="lead" data-ru="Выберите редактор. Всё работает прямо в браузере: свою параметрию вы открываете с компьютера, на сервер ничего не загружается." data-en="Pick an editor. Everything runs in your browser: you open your own dataset from disk and nothing is uploaded to a server.">Выберите редактор. Всё работает прямо в браузере: свою параметрию вы открываете с компьютера, на сервер ничего не загружается.</p>
+
+  <ul class="grid" id="cards">
+    <li>
+      <a class="card" href="dcc/" data-base="dcc/" data-search="dcc 14 5q0907376 0x4000 подвеска adaptive chassis suspension симулятор">
+        <div class="head">
+          <span class="ico" aria-hidden="true">
+            <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3v5M16 24v5"/><rect x="12.5" y="8" width="7" height="7" rx="1.5"/><path d="M16 15v3"/><path d="M11 18l10 1.6-10 1.6 10 1.6"/></svg>
+          </span>
+          <div><h2>DCC 14</h2><p class="meta">5Q0907376 · B / 0121, C / 0130 · 0x4000</p></div>
+        </div>
+        <div class="body">
+          <p class="desc" data-ru="Адаптивная подвеска DCC: параметры, кривые и карты, сравнение датасетов, симулятор подвески." data-en="Adaptive chassis control DCC: parameters, curves and maps, dataset comparison, suspension simulator.">Адаптивная подвеска DCC: параметры, кривые и карты, сравнение датасетов, симулятор подвески.</p>
+          <div class="chips"><span class="chip">XML</span><span class="chip">ZIP</span><span class="chip">SVM</span></div>
+        </div>
+        <span class="go"><span data-ru="Открыть редактор" data-en="Open editor">Открыть редактор</span><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg></span>
+      </a>
+    </li>
+    <li>
+      <a class="card" href="4b/" data-base="4b/" data-search="fcm 4b 3q0907338 0x0a00 0xa00 свет камера дальний light camera high beam">
+        <div class="head">
+          <span class="ico" aria-hidden="true">
+            <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7c-4 0-7 4-7 9s3 9 7 9c2 0 3-1 3-2V9c0-1-1-2-3-2z"/><path d="M20 10h7M20 16h7M20 22h7"/></svg>
+          </span>
+          <div><h2>FCM 4B</h2><p class="meta" data-ru="3Q0907338E/G · ПО 0367 · 0xA00" data-en="3Q0907338E/G · SW 0367 · 0xA00">3Q0907338E/G · ПО 0367 · 0xA00</p></div>
+        </div>
+        <div class="body">
+          <p class="desc" data-ru="Параметры света по данным камеры: дальний свет, объекты камеры, подсказки по связанным полям." data-en="Light parameters driven by the camera: high beam, camera objects, hints for linked fields.">Параметры света по данным камеры: дальний свет, объекты камеры, подсказки по связанным полям.</p>
+          <div class="chips"><span class="chip">XML</span><span class="chip">ZIP</span></div>
+        </div>
+        <span class="go"><span data-ru="Открыть редактор" data-en="Open editor">Открыть редактор</span><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg></span>
+      </a>
+    </li>
+  </ul>
+  <p class="empty" id="empty" data-ru="Ничего не найдено." data-en="Nothing found.">Ничего не найдено.</p>
+
+  <section class="notes" aria-label="Примечания">
+    <div class="note warn">
+      <b data-ru="Предупреждение" data-en="Warning">Предупреждение</b>
+      <span data-ru="Изменение параметрии влияет на работу автомобиля. Все правки вы делаете на свой риск: проверяйте результат и сохраняйте исходный датасет перед записью в блок." data-en="Changing a dataset affects how the vehicle behaves. You edit at your own risk: review the result and keep the original dataset before writing it to the control unit.">Изменение параметрии влияет на работу автомобиля. Все правки вы делаете на свой риск: проверяйте результат и сохраняйте исходный датасет перед записью в блок.</span>
+    </div>
+    <div class="note">
+      <b data-ru="Данные" data-en="Data">Данные</b>
+      <span data-ru="Датасеты на сайте не хранятся. Откройте свой XML или ZIP кнопкой «Открыть параметрию…» внутри редактора; исходный файл не перезаписывается, результат собирается новым XML." data-en="No datasets are hosted on this site. Open your own XML or ZIP with the “Open parametrization…” button inside the editor; the source file is never overwritten and the result is built as a new XML.">Датасеты на сайте не хранятся. Откройте свой XML или ZIP кнопкой «Открыть параметрию…» внутри редактора; исходный файл не перезаписывается, результат собирается новым XML.</span>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span data-ru="Редакторы работают в браузере, без сервера." data-en="Editors run in the browser, no server involved.">Редакторы работают в браузере, без сервера.</span>
+    <span>DCC&nbsp;14 · FCM&nbsp;4B</span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var $=function(s){return document.querySelector(s)}, $$=function(s){return [].slice.call(document.querySelectorAll(s))};
+  var grid=$('#cards'), q=$('#q'), empty=$('#empty'), lang='ru', view='grid';
+  function get(k){try{return localStorage.getItem(k)}catch(e){return null}}
+  function put(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+
+  function setLang(l){
+    lang=l==='en'?'en':'ru'; put('mqb_home_lang',lang);
+    document.documentElement.lang=lang;
+    $$('[data-ru]').forEach(function(n){n.textContent=n.getAttribute('data-'+lang)});
+    q.placeholder=q.getAttribute('data-ph-'+lang);
+    $('#lRu').setAttribute('aria-pressed',lang==='ru'); $('#lEn').setAttribute('aria-pressed',lang==='en');
+    document.title=lang==='en'?'MQB · parametrization editors':'MQB · редакторы параметрии';
+    // Передаём язык в редактор: оба понимают #lang=ru|en.
+    $$('a.card').forEach(function(a){a.href=a.getAttribute('data-base')+'#lang='+lang});
+  }
+  function setView(v){
+    view=v==='list'?'list':'grid'; put('mqb_home_view',view);
+    grid.classList.toggle('list',view==='list');
+    $('#vGrid').setAttribute('aria-pressed',view==='grid'); $('#vList').setAttribute('aria-pressed',view==='list');
+  }
+  function filter(){
+    var t=q.value.trim().toLowerCase(), shown=0;
+    $$('#cards li').forEach(function(li){
+      var a=li.querySelector('a'), hay=(a.getAttribute('data-search')+' '+a.textContent).toLowerCase();
+      var ok=!t||hay.indexOf(t)>=0; li.hidden=!ok; if(ok)shown++;
+    });
+    empty.style.display=shown?'none':'block';
+  }
+
+  $('#lRu').onclick=function(){setLang('ru')}; $('#lEn').onclick=function(){setLang('en')};
+  $('#vGrid').onclick=function(){setView('grid')}; $('#vList').onclick=function(){setView('list')};
+  q.addEventListener('input',filter);
+
+  var hashLang=/[#&]lang=(ru|en)/.exec(location.hash);
+  setLang(hashLang?hashLang[1]:(get('mqb_home_lang')||((navigator.language||'ru').slice(0,2)==='ru'?'ru':'en')));
+  setView(get('mqb_home_view')||'grid');
+})();
+</script>
+</body>
+</html>

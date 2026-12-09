@@ -1,0 +1,24 @@
+# Сборка
+_site/
+
+# Датасеты, прошивки, логи и заметки в репозиторий не кладём
+*.xml
+*.zip
+*.frf
+*.odx
+*.bin
+*.hex
+*.7z
+*.rar
+*.log
+mwlog_*
+Dataset_*
+Datasets/
+datasets/
+Backup_*/
+*.md
+!README.md
+
+# Служебное
+.DS_Store
+Thumbs.db
