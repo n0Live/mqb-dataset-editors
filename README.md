@@ -1,6 +1,6 @@
 # MQB · редакторы параметрии
 
-Сайт на GitHub Pages: `https://n0Live.github.io/mqb-dataset-editors/`
+Сайт на GitHub Pages: https://n0Live.github.io/mqb-dataset-editors/
 
 | Путь | Что это |
 |---|---|
