@@ -53,6 +53,19 @@ def main():
     SITE.mkdir()
     shutil.copy2(ROOT / "index.html", SITE / "index.html")
     (SITE / ".nojekyll").write_text("", encoding="utf-8")
+    ver = ROOT / "versions.json"
+    if ver.is_file():
+        shutil.copy2(ver, SITE / "versions.json")
+        try:
+            data = json.loads(ver.read_text(encoding="utf-8-sig"))
+            for p in projects:
+                t = (data.get(p["id"]) or {}).get("updated", "")
+                if not re.fullmatch(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ", t):
+                    print(f"Предупреждение: в versions.json нет даты для {p['id']}")
+        except ValueError as e:
+            fail(f"versions.json не разобрать: {e}")
+    else:
+        print("Предупреждение: нет versions.json, даты обновления не будут показаны")
     for p in projects:
         shutil.copytree(ROOT / p["path"], SITE / p["path"])
 

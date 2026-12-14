@@ -58,6 +58,10 @@ main{flex:1;padding:28px 0 8px}
 .list .card{flex-direction:row;align-items:center;gap:18px;padding:14px 18px}
 .list .card .body{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
 .list .go{margin:0;white-space:nowrap}
+.upd{display:block;margin-top:-2px;font-size:11.5px;line-height:1.3;color:var(--muted)}
+.upd:empty{display:none}
+.list .card{flex-wrap:wrap}
+.list .upd{flex-basis:100%;margin-top:0}
 .empty{display:none;margin:18px 0;color:var(--muted)}
 
 .notes{display:grid;gap:12px;margin:28px 0 0}
@@ -117,6 +121,8 @@ footer .wrap{padding:16px 0;display:flex;flex-wrap:wrap;gap:6px 24px;justify-con
           <div class="chips"><span class="chip">XML</span><span class="chip">ZIP</span><span class="chip">SVM</span></div>
         </div>
         <span class="go"><span data-ru="Открыть редактор" data-en="Open editor">Открыть редактор</span><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg></span>
+      
+        <small class="upd" data-upd="dcc"></small>
       </a>
     </li>
     <li>
@@ -132,6 +138,8 @@ footer .wrap{padding:16px 0;display:flex;flex-wrap:wrap;gap:6px 24px;justify-con
           <div class="chips"><span class="chip">XML</span><span class="chip">ZIP</span></div>
         </div>
         <span class="go"><span data-ru="Открыть редактор" data-en="Open editor">Открыть редактор</span><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg></span>
+      
+        <small class="upd" data-upd="4b"></small>
       </a>
     </li>
   </ul>
@@ -159,6 +167,7 @@ footer .wrap{padding:16px 0;display:flex;flex-wrap:wrap;gap:6px 24px;justify-con
 <script>
 (function(){
   var $=function(s){return document.querySelector(s)}, $$=function(s){return [].slice.call(document.querySelectorAll(s))};
+  var versions={};
   var grid=$('#cards'), q=$('#q'), empty=$('#empty'), lang='ru', view='grid';
   function get(k){try{return localStorage.getItem(k)}catch(e){return null}}
   function put(k,v){try{localStorage.setItem(k,v)}catch(e){}}
@@ -172,6 +181,13 @@ footer .wrap{padding:16px 0;display:flex;flex-wrap:wrap;gap:6px 24px;justify-con
     document.title=lang==='en'?'MQB · parametrization editors':'MQB · редакторы параметрии';
     // Передаём язык в редактор: оба понимают #lang=ru|en.
     $$('a.card').forEach(function(a){a.href=a.getAttribute('data-base')+'#lang='+lang});
+    renderUpd();
+  }
+  function renderUpd(){
+    $$('[data-upd]').forEach(function(n){
+      var v=versions[n.getAttribute('data-upd')], t=v&&v.updated;
+      n.textContent=/^\d{4}-\d\d-\d\dT\d\d:\d\d/.test(t||'')?(lang==='en'?'Updated: ':'Обновлено: ')+t.slice(0,10)+' '+t.slice(11,16)+' GMT':'';
+    });
   }
   function setView(v){
     view=v==='list'?'list':'grid'; put('mqb_home_view',view);
@@ -194,6 +210,7 @@ footer .wrap{padding:16px 0;display:flex;flex-wrap:wrap;gap:6px 24px;justify-con
   var hashLang=/[#&]lang=(ru|en)/.exec(location.hash);
   setLang(hashLang?hashLang[1]:(get('mqb_home_lang')||((navigator.language||'ru').slice(0,2)==='ru'?'ru':'en')));
   setView(get('mqb_home_view')||'grid');
+  fetch('versions.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():{}}).then(function(j){versions=j||{};renderUpd()}).catch(function(){});
 })();
 </script>
 </body>
