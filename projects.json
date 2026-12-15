@@ -1,7 +1,20 @@
 {
   "_comment": "Список проектов сайта. Каждый проект публикуется в /<path>/ и должен содержать <path>/index.html. Главная страница index.html должна ссылаться на каждый путь.",
   "projects": [
-    { "id": "dcc", "path": "dcc", "title": "DCC 14" },
-    { "id": "4b",  "path": "4b",  "title": "FCM 4B" }
+    {
+      "id": "dcc",
+      "path": "dcc",
+      "title": "DCC 14"
+    },
+    {
+      "id": "4b",
+      "path": "4b",
+      "title": "FCM 4B"
+    },
+    {
+      "id": "55",
+      "path": "55",
+      "title": "AFS 55"
+    }
   ]
 }
