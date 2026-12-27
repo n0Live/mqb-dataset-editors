@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Редактор параметрии A5 — камера 5Q0980653G</title>
+<style>
+:root{--bg:#E9EDF0;--panel:#fff;--ink:#18252E;--muted:#5D6B75;--line:#CDD5DB;--soft:#F4F6F8;--amber:#D98E04;--amber-soft:#FCEBC4;--focus:#1F5FA8;--ok:#24705F;--warn:#B9520F;--warn-soft:#FDE7D6;--diff:#E4EEF8;
+--font:"Bahnschrift","DIN Alternate","Segoe UI",system-ui,sans-serif;--mono:"Cascadia Mono",Consolas,Menlo,monospace}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 var(--font);font-variant-numeric:tabular-nums}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
+header{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding:10px 18px;background:var(--ink);color:#F2F5F7;position:sticky;top:0;z-index:20}
+h1{margin:0;font-size:17px;font-weight:600}h1 small{display:block;font-weight:400;font-size:12px;color:#A9B7C1}
+.lamp{width:14px;height:14px;border-radius:50%;background:var(--amber);flex:none}
+.actions{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:1px solid #6E7F8B;background:transparent;padding:6px 12px;border-radius:4px;cursor:pointer}
+.btn:hover{background:rgba(255,255,255,.08)}.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.primary{background:var(--amber);border-color:var(--amber);color:#1B1300;font-weight:600}
+#files{padding:8px 18px;background:#DCE2E6;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
+.chip{background:#fff;border:1px solid var(--line);border-radius:4px;padding:3px 8px;font-size:13px}.chip.main{box-shadow:inset 3px 0 0 var(--amber)}
+.chip button{border:0;background:none;cursor:pointer;color:var(--muted)}
+.ok{color:var(--ok)}.bad{color:var(--warn);font-weight:600}
+main{display:grid;grid-template-columns:240px 1fr;align-items:start}
+nav{position:sticky;top:58px;max-height:calc(100vh - 58px);overflow:auto;padding:12px 0;background:#F1F4F6;border-right:1px solid var(--line)}
+nav a{display:flex;padding:5px 14px;color:var(--ink);text-decoration:none;font-size:13px}nav a:hover{background:#E2E8EC}
+nav a span{margin-left:auto;background:var(--amber);border-radius:9px;padding:0 6px;font-size:11px}
+.content{padding:14px 18px 80px;min-width:0}
+.bar{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-bottom:12px}
+.bar input[type=search]{width:240px;padding:5px 8px;border:1px solid var(--line);border-radius:4px}
+.bar select{padding:5px;border:1px solid var(--line);border-radius:4px;background:#fff}
+.note{background:var(--warn-soft);border-left:4px solid var(--warn);padding:8px 12px;margin-bottom:12px;font-size:13px;border-radius:4px}
+.empty{background:var(--panel);border:1px dashed var(--line);border-radius:6px;padding:40px 24px;text-align:center;color:var(--muted)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:6px;margin-bottom:16px;overflow-x:auto;scroll-margin-top:70px}
+.card h2{margin:0;padding:10px 14px;font-size:16px;background:#FAFBFC;border-bottom:1px solid var(--line)}
+table{border-collapse:collapse;width:100%}th,td{padding:6px 10px;border-bottom:1px solid #E6EAED;text-align:left;vertical-align:top}
+th{font-weight:500;font-size:12px;color:var(--muted)}
+.nm{min-width:260px;max-width:520px}.nm b{font-weight:500}.nm code{font:11.5px var(--mono);color:var(--muted);margin-right:6px}
+.d,.seen{font-size:12.5px;color:#43515B;margin-top:2px}.seen{color:var(--muted)}
+.c{font-size:11.5px;border-radius:3px;padding:0 6px;white-space:nowrap}.c.f{background:#CFE5D6;color:#1B4D2B}.c.m{background:var(--diff);color:#174A83}.c.l{background:#EEF0F2;color:#4C5963}
+.vals{display:flex;flex-wrap:wrap;gap:4px;max-width:430px}
+.vals input{width:92px;padding:3px 6px;border:1px solid var(--line);border-radius:3px;text-align:right;font:13px var(--mono);background:#fff}
+.vals.many input{width:66px}.vals input.err{border-color:var(--warn);background:var(--warn-soft)}.vals input.ch{background:var(--amber-soft);border-color:var(--amber)}
+textarea{width:430px;max-width:100%;height:84px;font:12px var(--mono);border:1px solid var(--line);border-radius:3px}textarea.err{border-color:var(--warn);background:var(--warn-soft)}
+summary{cursor:pointer;color:var(--focus)}
+.o{font:12px var(--mono);color:var(--muted);max-width:220px;overflow-wrap:anywhere}.o.ne{background:var(--diff);color:var(--ink)}
+tr.changed{background:#FFF8E8}
+tr.fw,tr.fw.changed{background:#EBDDFB}tr.fw td:first-child{box-shadow:inset 5px 0 0 #7B2FBE}tr.fw .nm b,.fwl{color:#5B1A99}
+.note.fwn{background:#EBDDFB;border-color:#7B2FBE}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:9px 16px;border-radius:4px;z-index:30}
+@media(max-width:860px){main{grid-template-columns:1fr}nav{display:none}}
+</style>
+</head>
+<body>
+<header><div class="lamp"></div><h1><span id="ttl"></span><small id="sub"></small></h1>
+<div class="actions"><button class="btn" id="bLang"></button><button class="btn" id="bOpen"></button><button class="btn" id="bCmp" disabled></button><button class="btn" id="bReset" disabled></button><button class="btn primary" id="bSave" disabled></button></div>
+<input type="file" id="fMain" accept=".xml,.zip" hidden><input type="file" id="fCmp" accept=".xml,.zip" multiple hidden></header>
+<div id="files"></div>
+<main><nav id="nav"></nav><div class="content"><div class="note" id="note"></div><div class="note fwn" id="fwNote"></div>
+<div class="bar"><input type="search" id="q"><select id="conf"></select><label><input type="checkbox" id="oc"> <span id="ocT"></span></label><label id="odL"><input type="checkbox" id="od"> <span id="odT"></span></label><label class="fwl"><input type="checkbox" id="fw"> <span id="fwT"></span></label></div>
+<div id="out"></div></div></main>
+<div id="toast" role="status" hidden></div>
+<script>
+"use strict";
+const GROUPS=[["id", "Identification", "Идентификация"], ["geo", "Vehicle and camera geometry", "Геометрия автомобиля и камеры"], ["lda", "Lane Assist: activation and limits", "Lane Assist: включение и пределы"], ["sig", "Traffic signs: classes and rules", "Знаки: классы и правила"], ["cod", "Brand-specific block", "Блок марки"], ["cls", "Traffic signs: classifier data", "Знаки: данные классификатора"], ["trk", "Lane tracking and supervision", "Сопровождение полосы и контроль"], ["ctl", "Steering controller (Q16.16)", "Регулятор подруливания (Q16.16)"], ["lvl", "Module \"shc\": tolerances", "Модуль \"shc\": допуски"], ["img", "Module \"shc\": tables", "Модуль \"shc\": таблицы"], ["tim", "High beam assist: delays", "Ассистент дальнего света: задержки"], ["obj", "Blocked or dirty camera detection", "Распознавание загрязнения камеры"], ["hcw", "Fog detection", "Распознавание тумана"], ["adv", "High beam assist: switches and limits", "Ассистент дальнего света: включение и пределы"], ["drv", "Lane detection limits", "Пределы распознавания полосы"], ["crc", "Checksum", "Контрольная сумма"]];
+// [адрес, тип, количество, единица, уверенность, группа, EN, RU, описание EN, описание RU, значения в датасетах]
+const FIELDS=[
+[0,"a4",1,"","f",0,"Dataset variant ID","ID варианта датасета","ASCII. Golf GTI 0101, A3 3-door 2001, A3 Sportback 2101, A3 saloon 2201, TT 2501: the first two digits follow the body variant.","ASCII. Golf GTI 0101, A3 3 дв. 2001, A3 Sportback 2101, A3 седан 2201, TT 2501: первые две цифры меняются вместе с кузовом.",[["30313031","Golf GTI"],["32303031","A3 3d"],["32313031","A3 SB"],["32323031","A3 Lim"],["32353031","TT"]]],
+[4,"a4",1,"","f",0,"Dataset structure version","Версия структуры датасета","ASCII: 0907 on the Golf GTI, 0903 on Audi. Firmware: the first two characters must be \"09\", otherwise the dataset is refused. Do not change.","ASCII: 0907 у Golf GTI, 0903 у Audi. Прошивка: первые два символа должны быть \"09\", иначе датасет отклоняется. Не менять.",[["30393037","Golf GTI"],["30393033","A3 3d/A3 SB/A3 Lim/TT"]]],
+[8,"f32",3,"","l",1,"Upper mounting tolerances (3 axes)","Верхние допуски установки (3 оси)","Symmetric with the next row, so probably + limits for calibration angles (rad) or offsets (m).","Симметрично следующей строке: вероятно, верхние пределы углов (рад) или смещений (м) калибровки."],
+[20,"f32",3,"","l",1,"Lower mounting tolerances (3 axes)","Нижние допуски установки (3 оси)","Mirror of the previous row with a minus sign.","Зеркало предыдущей строки со знаком минус."],
+[32,"f32",1,"m","m",1,"Camera height above road","Высота камеры над дорогой","Named in the firmware notes. It is 1.2 in every car compared, even the low TT, so it may be only a start value for calibration.","Названо в заметках по прошивке. Во всех сравненных машинах 1,2, даже у низкой TT: возможно, это лишь начальное значение калибровки."],
+[36,"f32",1,"m","m",1,"Camera lateral offset","Боковое смещение камеры","Named in the firmware notes as the offset from the vehicle centreline. 0 in every file.","В заметках по прошивке: смещение от продольной оси автомобиля. Во всех файлах 0."],
+[40,"f32",1,"m","f",1,"Vehicle length","Длина автомобиля","Follows the real cars: saloon longest, TT shortest.","Совпадает с реальными машинами: седан длиннее всех, TT короче всех.",[["58398840","Golf GTI"],["62108840","A3 3d"],["355e8a40","A3 SB"],["2b878e40","A3 Lim"],["d5788540","TT"]]],
+[44,"f32",1,"m","f",1,"Vehicle width","Ширина автомобиля","Close to body width without mirrors. Firmware: lane assist uses half of it.","Близко к ширине кузова без зеркал. Прошивка: Lane Assist использует половину.",[["5c8fe23f","Golf GTI"],["0e2de23f","A3 3d/A3 SB"],["1d5ae43f","A3 Lim"],["9a99e93f","TT"]]],
+[48,"f32",1,"m","l",1,"Longitudinal body distance","Продольный размер кузова","Unknown reference points. Same for A3 3-door and Sportback, clearly shorter on the TT. Possibly the camera position along the car.","Точки отсчёта неизвестны. Одинаково у A3 3 дв. и Sportback, заметно меньше у TT. Возможно, положение камеры по длине.",[["c3f54840","Golf GTI"],["b6f34d40","A3 3d/A3 SB"],["4e625040","A3 Lim"],["3d0a2f40","TT"]]],
+[52,"f32",1,"m","f",1,"Vehicle height","Высота автомобиля","Matches the body heights: Golf 1.45, A3 1.42, TT 1.35.","Совпадает с высотой кузова: Golf 1,45, A3 1,42, TT 1,35.",[["4c37b93f","Golf GTI"],["1904b63f","A3 3d"],["a245b63f","A3 SB"],["b81eb53f","A3 Lim"],["1b2fad3f","TT"]]],
+[56,"f32",1,"m","f",1,"Front track","Колея передних колёс","A3 1.535 and TT about 1.57 match the published figures.","A3 1,535 и TT около 1,57 совпадают с паспортными данными.",[["7d3fc53f","Golf GTI"],["4260c53f","A3 3d"],["e17ac43f","A3 SB"],["79e9c63f","A3 Lim"],["8716c93f","TT"]]],
+[60,"f32",1,"m","f",1,"Rear track","Колея задних колёс","A3 1.506 and TT 1.552 match the published figures.","A3 1,506 и TT 1,552 совпадают с паспортными данными.",[["c1cac13f","Golf GTI"],["3789c13f","A3 3d"],["9cc4c03f","A3 SB"],["6f12c33f","A3 Lim"],["f0a7c63f","TT"]]],
+[64,"f32",1,"m","l",1,"Body or wheel dimension A","Размер кузова или колеса A","Largest on the TT. Pairs with the next value, so perhaps front/rear.","Больше всего у TT. Парное со следующим значением: возможно, перед/зад.",[["6f12c33e","Golf GTI"],["b81ec53e","A3 3d/A3 SB"],["8195c33e","A3 Lim"],["1b2fdd3e","TT"]]],
+[68,"f32",1,"m","l",1,"Body or wheel dimension B","Размер кузова или колеса B","See previous row.","См. предыдущую строку.",[["8195c33e","Golf GTI"],["355eba3e","A3 3d/A3 SB"],["1058b93e","A3 Lim"],["bc74d33e","TT"]]],
+[72,"f32",1,"m","f",1,"Wheelbase","Колёсная база","A3 3-door 2.595, Sportback 2.636, TT 2.505, Golf 2.64: matches the published figures.","A3 3 дв. 2,595, Sportback 2,636, TT 2,505, Golf 2,64: совпадает с паспортными данными.",[["c3f52840","Golf GTI"],["7b142640","A3 3d"],["39b42840","A3 SB"],["ec512840","A3 Lim"],["ec512040","TT"]]],
+[76,"f32",1,"m","m",1,"Front overhang (negative)","Передний свес (со знаком минус)","Probably the front bumper position relative to the front axle.","Вероятно, положение переднего бампера относительно передней оси.",[["dd2466bf","Golf GTI"],["c52070bf","A3 3d/A3 SB"],["4e6270bf","A3 Lim"],["666646bf","TT"]]],
+[80,"f32",1,"m","l",1,"Lateral position correction","Поправка бокового положения","-0.031 on the Golf, 0 on Audi. May be the actual lateral camera position.","-0,031 у Golf, 0 у Audi. Возможно, фактическое боковое положение камеры.",[["b6f3fdbc","Golf GTI"],["00000000","A3 3d/A3 SB/A3 Lim/TT"]]],
+[84,"f32",1,"","l",1,"Body scale or height reference","Масштаб или опорная высота","Close to 1 in every car: either a scale factor or a height in metres.","Около 1 во всех машинах: коэффициент либо высота в метрах.",[["dbf97e3f","Golf GTI"],["77be7f3f","A3 3d/A3 SB"],["08ac7c3f","A3 Lim"],["1b2f7d3f","TT"]]],
+[88,"f32",1,"","l",1,"Steering ratio","Передаточное число руля","16.4 is typical of a steering ratio, but it does not change between cars.","16,4 типично для передаточного числа руля, но между машинами не меняется."],
+[92,"f32",1,"","l",2,"Lane detection range or speed","Дальность или скорость распознавания полосы","",""],
+[96,"i32",1,"km/h","m",2,"Lane warning activation speed","Скорость включения предупреждения о полосе","60 fits the usual threshold of about 60-65 km/h.","60 соответствует обычному порогу около 60-65 км/ч."],
+[100,"f32",1,"","l",2,"Upper quality threshold (on)","Верхний порог качества (вкл.)","Pair 0.85 / 0.60 looks like a hysteresis for lane confidence.","Пара 0,85 / 0,60 похожа на гистерезис уверенности в полосе."],
+[104,"f32",1,"","l",2,"Lower quality threshold (off)","Нижний порог качества (выкл.)","",""],
+[108,"i32",1,"km/h","l",2,"Second activation speed","Вторая скорость включения","",""],
+[112,"i32",1,"","l",2,"Secondary speed or distance limit","Дополнительный предел скорости или дистанции","",""],
+[116,"i32",1,"ms","l",2,"Hold or debounce time","Время удержания или подтверждения","",""],
+[120,"f32",1,"","l",2,"Filter weight or lateral margin","Вес фильтра или боковой запас","",""],
+[124,"u8",1,"","l",2,"Lane function switch A","Флаг функции полосы A","0/1 flag.","Флаг 0/1."],
+[125,"f32",1,"","l",2,"Small lateral tolerance","Малый боковой допуск","",""],
+[129,"f32",3,"m","l",2,"Lane width reference (3 cases)","Опорная ширина полосы (3 случая)","2.5 m is a common minimum lane width.","2,5 м: типичная минимальная ширина полосы."],
+[141,"i32",1,"","l",2,"Lane counter or range limit A","Счётчик или предел дальности A","",""],
+[145,"i32",1,"km/h","m",2,"Lane Assist (HCA) minimum speed","Минимальная скорость Lane Assist (HCA)","Stock 70. A modified file named \"LA_10kmh\" sets exactly this field to 10. That file name is the only evidence: the code reading this field was not found, and the \"32_64sec\" part of the same name turned out to be wrong.","Сток 70. Файл \"LA_10kmh\" ставит именно здесь 10. Имя файла является единственным доказательством: чтение поля в прошивке не найдено, а часть \"32_64sec\" того же имени оказалась неверной."],
+[149,"f32",1,"","m",2,"Lane correction threshold","Порог коррекции полосы","Lowered from 0.25 to 0.10 in the modified TT file. Possibly distance to the line (m).","В изменённом файле TT снижено с 0,25 до 0,10. Возможно, расстояние до линии (м)."],
+[153,"u8",1,"","m",2,"Lane Assist configuration flag","Флаг конфигурации Lane Assist","The firmware notes place lda_enable at 0x009B, but that lands inside the next float. This byte is the nearest real flag. Do not change it without a test.","Заметки по прошивке указывают lda_enable по адресу 0x009B, но он попадает внутрь следующего float. Этот байт: ближайший настоящий флаг. Не меняйте без проверки."],
+[154,"f32",1,"","l",2,"Lane correction gain","Усиление коррекции полосы","",""],
+[158,"f32",1,"rad","l",2,"Heading angle limit","Предел угла курса","0.017 rad is about 1 degree.","0,017 рад: около 1 градуса."],
+[162,"f32",10,"","l",2,"Reserved lane coefficients","Резерв: коэффициенты полосы","All zero.","Все нули."],
+[202,"i32",1,"","l",2,"Lane counter or range limit B","Счётчик или предел дальности B","",""],
+[206,"f32",1,"1/m","l",2,"Maximum curvature","Предельная кривизна","0.00082 1/m is a radius of about 1200 m.","0,00082 1/м: радиус около 1200 м."],
+[210,"f32",1,"km/h","m",2,"Maximum operating speed","Максимальная рабочая скорость","230 looks like an upper speed limit.","230 похоже на верхний предел скорости."],
+[214,"f32",1,"km/h","l",2,"Speed hysteresis","Гистерезис скорости","",""],
+[218,"i32",1,"","l",2,"Upper speed or time limit","Верхний предел скорости или времени","",""],
+[222,"i32",1,"","l",2,"Lane counter or range limit C","Счётчик или предел дальности C","",""],
+[226,"i32",1,"km/h","l",2,"Lower speed limit","Нижний предел скорости","",""],
+[230,"f32",1,"m","l",2,"Minimum distance to line","Минимальное расстояние до линии","",""],
+[234,"f32",1,"","l",2,"Lateral motion limit","Предел бокового движения","",""],
+[238,"f32",2,"rad","l",2,"Heading angle limits (left/right)","Пределы угла курса (лево/право)","About 1 degree each.","Около 1 градуса каждый."],
+[246,"f32",2,"","l",2,"Side weights (left/right)","Веса сторон (лево/право)","",""],
+[254,"f32",1,"1/m","l",2,"Curvature tolerance","Допуск кривизны","",""],
+[258,"u8",1,"","l",2,"Lane function switch B","Флаг функции полосы B","0/1 flag.","Флаг 0/1."],
+[259,"hex",16,"","m",3,"Block signature","Подпись блока","16-byte ID or hash. Same on Golf and A3, different on TT. Editing data without knowing this algorithm may be rejected.","ID или хеш, 16 байт. Одинаков у Golf и A3, другой у TT. Алгоритм неизвестен, блок может отвергнуть изменённые данные."],
+[275,"hex",72,"","l",3,"Function masks","Маски функций","Header, FF/00 bit masks and small counters.","Заголовок, битовые маски FF/00 и малые счётчики."],
+[347,"hex",304,"","l",3,"Sign rule table (bit fields)","Таблица правил знаков (битовые поля)","Dense 32-bit flag words; probably per-sign or per-country rules.","Плотные 32-битные слова флагов; вероятно, правила по знакам или странам."],
+[651,"u16",10,"","l",3,"Sign distances and times, set 1","Дистанции и время знаков, набор 1","Round values 60-1200: metres or tens of milliseconds.","Круглые значения 60-1200: метры или десятки миллисекунд."],
+[671,"hex",8,"","l",3,"Embedded ID","Встроенный ID","Does not look like measurements.","Не похоже на измеряемые величины."],
+[679,"u16",40,"","l",3,"Sign distances and times, set 2","Дистанции и время знаков, набор 2","Round values up to 12000: hold distances (m) or timeouts (ms).","Круглые значения до 12000: дистанции удержания (м) или тайм-ауты (мс)."],
+[759,"u16",36,"","l",3,"Sign class masks A","Маски классов знаков A","Mostly 13 (bits 0, 2, 3). About one entry per sign class.","В основном 13 (биты 0, 2, 3). Примерно одна запись на класс знака."],
+[831,"u16",36,"","l",3,"Sign class masks B","Маски классов знаков B","Mostly 12.","В основном 12."],
+[903,"u16",36,"","l",3,"Sign class masks C","Маски классов знаков C","Mostly 10.","В основном 10."],
+[975,"u16",36,"","l",3,"Sign class masks D","Маски классов знаков D","Mostly 9.","В основном 9."],
+[1047,"hex",36,"","l",3,"Reserved class masks","Резерв масок классов","All zero.","Все нули."],
+[1083,"u8",34,"","l",3,"Sign class or country IDs","ID классов знаков или стран","34 distinct IDs, mostly ascending. Same length as the class tables.","34 разных ID, в основном по возрастанию. Длина как у таблиц классов."],
+[1117,"u8",82,"","l",3,"Sign confidence and timing limits","Пороги уверенности и времени знаков","Mostly 10-150: percentages, km/h or counters. On the TT bytes 0x495-0x497 also differ.","В основном 10-150: проценты, км/ч или счётчики. У TT также отличаются байты 0x495-0x497."],
+[1199,"hex",58,"","l",3,"Reserved","Резерв","All zero.","Все нули."],
+[1257,"hex",1024,"","l",4,"VW option table","Таблица опций VW","Only the Golf uses it (a few bytes up to 0x0503); all zero on Audi. Probably brand or country options.","Заполнено только у Golf (несколько байт до 0x0503), у Audi нули. Вероятно, опции марки или страны."],
+[2281,"u8",1,"","l",4,"Table format or count A","Формат или число таблиц A","",""],
+[2282,"u8",1,"","l",4,"Table format or count B","Формат или число таблиц B","",""],
+[2283,"u8",1,"","l",4,"Table format or count C","Формат или число таблиц C","",""],
+[2284,"u8",1,"","m",4,"Classes per table","Классов в таблице","64 matches the 64-byte row spacing seen in the next section.","64 совпадает с шагом строк 64 байта в следующем разделе."],
+[2285,"i32",2,"","l",4,"Table sizes or offsets","Размеры или смещения таблиц","",""],
+[2293,"u8",1,"","l",4,"Table flag","Флаг таблиц","",""],
+[2294,"u8",1,"","l",4,"Default or invalid marker","Маркер «не задано»","255 usually means not set.","255 обычно означает «не задано»."],
+[2295,"hex",93,"","l",5,"Classifier header and class IDs","Заголовок и ID классов классификатора","High-entropy header followed by an ascending ID list.","Плотный заголовок, затем возрастающий список ID."],
+[2388,"hex",448,"","l",5,"Score thresholds per class, set 1","Пороги по классам, набор 1","64-byte rows with values 15-70 (0x0F-0x46): probably minimum score or size per sign class.","Строки по 64 байта, значения 15-70 (0x0F-0x46): вероятно, минимальная оценка или размер знака."],
+[2836,"hex",1920,"","l",5,"Score thresholds per class, bit-packed","Пороги по классам, битовая упаковка","Same row pattern, but not all values are byte-aligned.","Тот же рисунок строк, но не все значения выровнены по байтам."],
+[4756,"hex",1312,"","l",5,"Classifier rule tables","Таблицы правил классификатора","Repeated rows of 0x23, 0x05, 0x4B and FF (not set).","Повторяющиеся строки 0x23, 0x05, 0x4B и FF (не задано)."],
+[6068,"hex",80,"","l",5,"Classifier timing and limits","Время и пределы классификатора","Small numbers and masks.","Малые числа и маски."],
+[6148,"hex",1267,"","l",5,"Reserved classifier space","Резерв классификатора","All zero.","Все нули."],
+[7415,"u8",1,"","l",6,"Tracking mode","Режим сопровождения","",""],
+[7416,"f32",1,"","l",6,"Tracking range or speed","Дальность или скорость сопровождения","",""],
+[7420,"f32",1,"","l",6,"Tracking hysteresis","Гистерезис сопровождения","",""],
+[7424,"u8",1,"","f",6,"Function mode","Режим функции","Firmware: 0 = automatic (limits at 0x1D2D), 1 = always off, 2 = always on.","Прошивка: 0 = автоматически (пределы в 0x1D2D), 1 = всегда выкл, 2 = всегда вкл."],
+[7425,"f32",1,"","l",6,"Half lane width or factor","Половина ширины полосы или коэффициент","1.25 is exactly half of the 2.5 used at 0x0081.","1,25: ровно половина 2,5 из 0x0081."],
+[7429,"f32",10,"","l",6,"Reserved tracking coefficients","Резерв: коэффициенты сопровождения","All zero.","Все нули."],
+[7469,"i32",2,"","f",6,"Automatic mode: off above / on below","Автоматический режим: выкл выше / вкл ниже","Firmware: hysteresis for the mode at 0x1D00, probably a speed in km/h.","Прошивка: гистерезис для режима в 0x1D00, вероятно скорость в км/ч."],
+[7477,"i32",2,"","l",6,"Counter pair 1 (left/right)","Пара счётчиков 1 (лево/право)","",""],
+[7485,"i32",2,"","l",6,"Counter pair 2 (left/right)","Пара счётчиков 2 (лево/право)","",""],
+[7493,"i32",2,"","l",6,"Counter pair 3 (left/right)","Пара счётчиков 3 (лево/право)","",""],
+[7501,"i32",2,"","l",6,"Counter pair 4 (left/right)","Пара счётчиков 4 (лево/право)","",""],
+[7509,"f32",2,"","l",6,"Range limits (left/right)","Пределы дальности (лево/право)","",""],
+[7517,"f32",2,"m","l",6,"Lateral limits (left/right)","Боковые пределы (лево/право)","",""],
+[7525,"i32",1,"","l",6,"Counter 5","Счётчик 5","",""],
+[7529,"f32",1,"","l",6,"Tracking tolerance","Допуск сопровождения","",""],
+[7533,"f32",2,"","l",6,"Range limits 2 (left/right)","Пределы дальности 2 (лево/право)","",""],
+[7541,"i32",1,"","l",6,"Counter 6","Счётчик 6","",""],
+[7545,"i32",2,"","l",6,"Reserved","Резерв","",""],
+[7553,"i32",3,"","l",6,"Step counters","Счётчики ступеней","5, 3, 2.","5, 3, 2."],
+[7565,"i32",1,"","m",6,"Disabled or no-limit value","Отключено или без предела","Firmware: read by the classifier control module; 0 is treated as -1.","Прошивка: читается модулем управления классификатором; 0 считается как -1."],
+[7569,"i32",1,"","m",6,"Long supervision limit A","Длинный предел контроля A","Firmware: read by the classifier control module; 0 is replaced by 15000.","Прошивка: читается модулем управления классификатором; 0 заменяется на 15000."],
+[7573,"i32",1,"","l",6,"Supervision counter A","Счётчик контроля A","",""],
+[7577,"i32",1,"","l",6,"Long supervision limit B","Длинный предел контроля B","",""],
+[7581,"i32",1,"","m",6,"Lane detection: parameter","Распознавание полосы: параметр","Firmware: passed to lane detection. Exact role unknown.","Прошивка: передаётся в распознавание полосы. Точная роль неизвестна."],
+[7585,"u8",1,"","l",6,"Supervision flag","Флаг контроля","",""],
+[7586,"i32",2,"","l",6,"Supervision counters C","Счётчики контроля C","",""],
+[7594,"i32",2,"","l",6,"Supervision limits C","Пределы контроля C","",""],
+[7602,"u8",1,"","l",6,"Supervision step","Шаг контроля","",""],
+[7603,"hex",4,"","m",7,"Controller data ID","ID данных регулятора","32-bit ID or checksum. Golf, A3 and TT each have their own, so changing the gains alone may be detected.","32-битный ID или контрольная сумма. У Golf, A3 и TT свои: изменение одних коэффициентов может быть замечено."],
+[7607,"q16",1,"","l",7,"Controller gain 1","Коэффициент регулятора 1","","",[["9a990000","Golf GTI/A3 3d/A3 SB/A3 Lim"],["0a970000","TT"]]],
+[7611,"q16",3,"","l",7,"Gain curve A","Кривая усиления A","Golf 1.0 / 1.5 / 1.15, Audi 0.75 / 1.0 / 1.15. The Golf is tuned more strongly.","Golf 1,0 / 1,5 / 1,15, Audi 0,75 / 1,0 / 1,15. У Golf настройка сильнее.",[["000001000080010066260100","Golf GTI"],["00c000000000010066260100","A3 3d/A3 SB/A3 Lim/TT"]]],
+[7623,"q16",3,"","l",7,"Gain curve B","Кривая усиления B","","",[["00800000cd0c000066260000","Golf GTI"],["000000006606000066260000","A3 3d/A3 SB/A3 Lim/TT"]]],
+[7635,"q16",2,"","l",7,"Gain curve C","Кривая усиления C","","",[["0080010000000100","Golf GTI"],["0000020000000100","A3 3d/A3 SB/A3 Lim/TT"]]],
+[7643,"q16",2,"","l",7,"Damping gains","Коэффициенты демпфирования","","",[["00c0000033730000","Golf GTI"],["3373000033730000","A3 3d/A3 SB/A3 Lim/TT"]]],
+[7651,"q16",2,"","l",7,"Small correction limits","Малые пределы коррекции","",""],
+[7659,"q16",4,"","l",7,"Torque curve","Кривая момента","Falls step by step and is higher on the Golf. Probably steering support in Nm or as a factor.","Ступенчато убывает, у Golf выше. Вероятно, усилие подруливания в Нм или коэффициент.",[["0050010000a0000033730000d7230000","Golf GTI"],["000001009a3900000020000000000000","A3 3d/A3 SB/A3 Lim"],["000001000a3700004811000000000000","TT"]]],
+[7675,"q16",2,"","l",7,"Support factors","Коэффициенты поддержки","",""],
+[7683,"q16",2,"","l",7,"Torque ramp up / down","Нарастание / спад момента","","",[["3303000033030000","Golf GTI"],["33030000ec010000","A3 3d/A3 SB/A3 Lim/TT"]]],
+[7691,"q16",1,"","l",7,"Controller limit","Предел регулятора","25 on the Golf, 12.5 on Audi.","25 у Golf, 12,5 у Audi.",[["00001900","Golf GTI"],["00800c00","A3 3d/A3 SB/A3 Lim/TT"]]],
+[7695,"f32",1,"","l",7,"Controller speed point","Скоростная точка регулятора","The only float in this section, so the type is uncertain.","Единственный float в разделе: тип под вопросом."],
+[7699,"q16",1,"","l",7,"Vehicle model constant","Константа модели автомобиля","6036.5 on the Golf, 8094 on Audi. Might be a stiffness or inertia term.","6036,5 у Golf, 8094 у Audi. Возможно, жёсткость или инерция.",[["00809417","Golf GTI"],["00009e1f","A3 3d/A3 SB/A3 Lim/TT"]]],
+[7703,"q16",1,"","l",7,"Range or speed limit","Предел дальности или скорости","32.5, the same number as at 0x005C.","32,5: то же число, что и в 0x005C."],
+[7707,"q16",2,"","l",7,"Filter coefficients A","Коэффициенты фильтра A","","",[["9a59000000200000","Golf GTI"],["9a590000e11a0000","A3 3d/A3 SB/A3 Lim/TT"]]],
+[7715,"q16",1,"","l",7,"Filter time or gain","Время или усиление фильтра","0.0875 on the Golf, 5.0 on Audi: large difference, meaning unknown.","0,0875 у Golf, 5,0 у Audi: разница большая, смысл неизвестен.",[["66160000","Golf GTI"],["00000500","A3 3d/A3 SB/A3 Lim/TT"]]],
+[7719,"q16",5,"","l",7,"Filter coefficients B","Коэффициенты фильтра B","","",[["004000006606000033030000004000009a190000","Golf GTI"],["33330000660600003303000000400000140e0000","A3 3d/A3 SB/A3 Lim/TT"]]],
+[7739,"q16",1,"","l",7,"Maximum controller range","Максимальный диапазон регулятора","",""],
+[7743,"q16",2,"","l",7,"Controller time constants","Постоянные времени регулятора","",""],
+[7751,"q16",1,"","l",7,"Maximum speed or rate","Максимальная скорость или темп","",""],
+[7755,"q16",1,"","l",7,"TT-specific factor","Коэффициент TT","0.5 on Golf and A3, 0.02 on TT.","0,5 у Golf и A3, 0,02 у TT.",[["00800000","Golf GTI/A3 3d/A3 SB/A3 Lim"],["1f050000","TT"]]],
+[7759,"q16",1,"","l",7,"Final support factor","Итоговый коэффициент поддержки","","",[["00800000","Golf GTI"],["00600000","A3 3d/A3 SB/A3 Lim/TT"]]],
+[7763,"u8",6,"%","l",8,"Level row A","Ряд уровней A","",""],
+[7769,"u8",3,"","f",8,"Step tolerance 1-3","Допуск ступеней 1-3","Firmware: tolerance in percent around fixed steps of 50, 75, 100, 125, 150, 175, 200, 250 and 400.","Прошивка: допуск в процентах вокруг ступеней 50, 75, 100, 125, 150, 175, 200, 250 и 400."],
+[7772,"u8",3,"","f",8,"Step tolerance 4-6","Допуск ступеней 4-6","Firmware: tolerance in percent around fixed steps of 50, 75, 100, 125, 150, 175, 200, 250 and 400.","Прошивка: допуск в процентах вокруг ступеней 50, 75, 100, 125, 150, 175, 200, 250 и 400."],
+[7775,"u8",3,"%","f",8,"Step tolerance 7-9","Допуск ступеней 7-9","Firmware: tolerance in percent around fixed steps of 50, 75, 100, 125, 150, 175, 200, 250 and 400.","Прошивка: допуск в процентах вокруг ступеней 50, 75, 100, 125, 150, 175, 200, 250 и 400."],
+[7778,"u8",4,"","l",8,"Level row E","Ряд уровней E","",""],
+[7782,"u8",3,"","l",8,"Level row F","Ряд уровней F","",""],
+[7785,"u8",4,"%","l",8,"Maximum levels","Максимальные уровни","",""],
+[7789,"u8",2,"%","l",8,"Medium levels","Средние уровни","",""],
+[7791,"u8",2,"","l",8,"Repeat or duration steps","Шаги повтора или длительности","First value is 3 on the Golf and 12 on Audi.","Первое значение: 3 у Golf, 12 у Audi.",[["030c","Golf GTI"],["0c0c","A3 3d/A3 SB/A3 Lim/TT"]]],
+[7793,"u16",3,"","l",8,"Pulse count, length and pause","Число, длительность и пауза импульсов","",""],
+[7799,"i32",1,"","l",8,"Main time or intensity limit","Основной предел времени или интенсивности","",""],
+[7803,"i32",7,"","l",8,"Reserved","Резерв","All zero.","Все нули."],
+[7831,"i32",2,"px","l",9,"Image or region size","Размер кадра или области","784 x 384 looks like an image region in pixels.","784 x 384 похоже на область кадра в пикселях."],
+[7839,"i32",2,"px","l",9,"Region origin","Начало области","",""],
+[7847,"i32",1,"","l",9,"Region count or step","Число или шаг областей","",""],
+[7851,"i32",5,"px","l",9,"Region boundaries","Границы областей","",""],
+[7871,"i32",1,"","l",9,"Region mode","Режим областей","",""],
+[7875,"i32",1,"","l",9,"Region threshold","Порог областей","",""],
+[7879,"u16",13,"","l",9,"Region IDs and limits","ID и пределы областей","65535 means not set.","65535: не задано."],
+[7905,"u16",8,"","l",9,"Region header","Заголовок областей","",""],
+[7921,"u16",48,"px","l",9,"Region table 1 (12 rows of 4)","Таблица областей 1 (12 строк по 4)","Only used on the TT. Rows have two moving limits plus constants 73 and 8; probably image windows or exposure zones.","Заполнено только у TT. В строке два меняющихся предела и постоянные 73 и 8; вероятно, окна изображения или зоны экспозиции."],
+[8017,"u16",72,"","l",9,"Region table 1 spare rows","Таблица областей 1: запас","All zero.","Все нули."],
+[8161,"u16",48,"px","l",9,"Region table 2 (12 rows of 4)","Таблица областей 2 (12 строк по 4)","Same layout as table 1, shifted by about -57. TT only.","Та же структура, что у таблицы 1, со сдвигом около -57. Только TT."],
+[8257,"u16",84,"","l",9,"Region table 2 spare rows","Таблица областей 2: запас","All zero.","Все нули."],
+[8425,"i32",1,"ms","f",10,"Short high beam: time","Кратковременный дальний: время","Firmware: timer of the high beam state \"ShortHighBeam\".","Прошивка: таймер состояния \"ShortHighBeam\" ассистента дальнего света.",[["d0070000","Golf GTI"],["a00f0000","A3 3d/A3 SB/A3 Lim"],["00000000","TT"]]],
+[8429,"i32",1,"ms","f",10,"High beam delay after fog","Задержка дальнего после тумана","Firmware: timer of the high beam state \"FogDetected\".","Прошивка: таймер состояния \"FogDetected\".",[["10270000","Golf GTI"],["88130000","A3 3d/A3 SB/A3 Lim/TT"]]],
+[8433,"i32",2,"km/h","f",10,"Normal driving: speed points","Обычная езда: точки скорости","Firmware: the switch-on delay is interpolated between these two speeds, using the two delays in the next row.","Прошивка: задержка включения интерполируется между двумя скоростями по двум задержкам из следующей строки.",[["3200000050000000","Golf GTI"],["3200000064000000","A3 3d/A3 SB/A3 Lim/TT"]]],
+[8441,"i32",2,"ms","f",10,"Normal driving: high beam switch-on delay","Обычная езда: задержка включения дальнего","Delay at the lower and at the upper speed point.","Задержка при нижней и верхней точке скорости.",[["d0070000b80b0000","Golf GTI"],["b80b0000b80b0000","A3 3d/A3 SB/A3 Lim/TT"]]],
+[8449,"i32",2,"km/h","f",10,"After an oncoming car: speed points","После встречной машины: точки скорости","Firmware: state \"DrivePast\".","Прошивка: состояние \"DrivePast\"."],
+[8457,"i32",2,"ms","f",10,"After an oncoming car: switch-on delay","После встречной машины: задержка включения","Delay at the lower and at the upper speed point.","Задержка при нижней и верхней точке скорости.",[["f4010000c8000000","Golf GTI"],["2003000020030000","A3 3d/A3 SB/A3 Lim/TT"]]],
+[8465,"i32",2,"km/h","f",10,"Motorway: speed points","Автомагистраль: точки скорости","Firmware: state \"ExpressWay\".","Прошивка: состояние \"ExpressWay\"."],
+[8473,"i32",2,"ms","f",10,"Motorway: switch-on delay","Автомагистраль: задержка включения","Delay at the lower and at the upper speed point.","Задержка при нижней и верхней точке скорости.",[["a00f0000b80b0000","Golf GTI"],["b80b0000b80b0000","A3 3d/A3 SB/A3 Lim/TT"]]],
+[8481,"i32",2,"km/h","f",10,"After a short high beam: speed points","После краткого дальнего: точки скорости","Firmware: state \"PreviouslyShortHighBeam\".","Прошивка: состояние \"PreviouslyShortHighBeam\"."],
+[8489,"i32",2,"ms","f",10,"After a short high beam: switch-on delay","После краткого дальнего: задержка включения","Delay at the lower and at the upper speed point.","Задержка при нижней и верхней точке скорости.",[["a00f0000a00f0000","Golf GTI"],["b80b0000b80b0000","A3 3d/A3 SB/A3 Lim/TT"]]],
+[8497,"i32",1,"","m",10,"Street light detection: parameter 1","Распознавание фонарей: параметр 1","Firmware: read by the street light (built-up area) detector. Exact role unknown.","Прошивка: читается детектором уличных фонарей (населённый пункт). Точная роль неизвестна.",[["05000000","Golf GTI"],["14000000","A3 3d/A3 SB/A3 Lim/TT"]]],
+[8501,"i32",1,"","m",10,"Street light detection: limit after lights were found","Распознавание фонарей: предел после обнаружения","Firmware: state \"RoadLightsDetected\". Not converted from ms like the timers, so probably a distance in metres.","Прошивка: состояние \"RoadLightsDetected\". Не переводится из мс, как таймеры, поэтому вероятно расстояние в метрах.",[["f4010000","Golf GTI"],["e8030000","A3 3d/A3 SB/A3 Lim/TT"]]],
+[8505,"i32",1,"","m",10,"Street light detection: wait for next light","Распознавание фонарей: ожидание следующего","Firmware: state \"WaitForNext\".","Прошивка: состояние \"WaitForNext\".",[["14000000","Golf GTI"],["4b000000","A3 3d/A3 SB/A3 Lim/TT"]]],
+[8509,"i32",1,"","m",10,"Street light detection: parameter 4","Распознавание фонарей: параметр 4","Firmware: read by the street light detector. Exact role unknown.","Прошивка: читается детектором уличных фонарей. Точная роль неизвестна."],
+[8513,"i32",2,"km/h","f",10,"Overtaking: speed points","Обгон: точки скорости","Firmware: state \"Overtaking\".","Прошивка: состояние \"Overtaking\"."],
+[8521,"i32",2,"ms","f",10,"Overtaking: high beam switch-on delay","Обгон: задержка включения дальнего","Delay at the lower and at the upper speed point.","Задержка при нижней и верхней точке скорости.",[["dc050000dc050000","Golf GTI"],["d0070000d0070000","A3 3d/A3 SB/A3 Lim/TT"]]],
+[8529,"i32",1,"","m",10,"High beam debounce mode","Режим подавления дребезга дальнего","Firmware: read by the high beam logic; 0 changes how the debounce flag is reset.","Прошивка: читается логикой дальнего света; 0 меняет сброс флага."],
+[8533,"i32",1,"","m",10,"High beam in lit areas","Дальний в освещённых местах","Firmware: 0 = street lights always block high beam, 1 = ignored, 2 = only under certain conditions.","Прошивка: 0 = фонари всегда блокируют дальний, 1 = игнорируются, 2 = только при определённых условиях."],
+[8537,"u8",1,"","f",11,"Blocked-camera detection on","Контроль загрязнения включён","Firmware: 0 switches the detection off. The image is divided into 3 x 3 cells.","Прошивка: 0 отключает функцию. Изображение делится на 3 x 3 ячейки."],
+[8538,"u8",1,"","m",11,"Profiles 2-4: set and clear time","Профили 2-4: время установки и сброса","Firmware: used for both timers of three of the four detection profiles.","Прошивка: оба таймера трёх из четырёх профилей."],
+[8539,"i32",1,"","m",11,"Profile 1: timer A","Профиль 1: таймер A","Firmware: timer of the first detection profile.","Прошивка: таймер первого профиля."],
+[8543,"i32",1,"","m",11,"Profile 1: timer B","Профиль 1: таймер B","Firmware: timer of the first detection profile.","Прошивка: таймер первого профиля."],
+[8547,"s16",1,"","m",11,"Profile 1: threshold","Профиль 1: порог","Firmware: each profile has a threshold, a percentage and a cell mask.","Прошивка: у каждого профиля порог, процент и маска ячеек."],
+[8549,"u8",1,"%","m",11,"Profile 1: percent","Профиль 1: процент","",""],
+[8550,"u16",1,"","m",11,"Profile 1: image cell mask","Профиль 1: маска ячеек","Bit mask of the 3 x 3 image cells that are averaged.","Битовая маска усредняемых ячеек 3 x 3."],
+[8552,"s16",1,"","m",11,"Profile 2: threshold","Профиль 2: порог","",""],
+[8554,"u8",1,"%","m",11,"Profile 2: percent","Профиль 2: процент","",""],
+[8555,"u16",1,"","m",11,"Profile 2: image cell mask","Профиль 2: маска ячеек","",""],
+[8557,"s16",1,"","m",11,"Profile 3: threshold","Профиль 3: порог","",""],
+[8559,"u8",1,"%","m",11,"Profile 3: percent","Профиль 3: процент","",""],
+[8560,"u16",1,"","m",11,"Profile 3: image cell mask","Профиль 3: маска ячеек","",""],
+[8562,"s16",1,"","m",11,"Profile 4: threshold","Профиль 4: порог","",""],
+[8564,"u8",1,"%","m",11,"Profile 4: percent","Профиль 4: процент","",""],
+[8565,"u16",1,"","m",11,"Profile 4: image cell mask","Профиль 4: маска ячеек","",""],
+[8567,"u16",1,"s","m",11,"Evaluation interval","Интервал оценки","Firmware: detections per cell are counted over this interval.","Прошивка: за этот интервал считаются обнаружения в каждой ячейке."],
+[8569,"i32",1,"","f",11,"Detections needed per cell","Нужно обнаружений на ячейку","Firmware: with fewer detections in an interval the cell loses its \"clear\" rating.","Прошивка: при меньшем числе за интервал ячейка теряет оценку \"чисто\"."],
+[8573,"u8",4,"","f",11,"Evidence sources on/off","Источники данных вкл/выкл","Firmware: each flag enables one kind of detection as proof that the camera can see.","Прошивка: каждый флаг включает один вид обнаружений как признак того, что камера видит."],
+[8577,"i32",1,"","f",11,"Image cell mask","Маска ячеек изображения","Firmware: treated as bits, not as a number.","Прошивка: используется как биты, а не как число."],
+[8581,"i32",1,"","f",11,"Cell rating limit","Предел оценки ячеек","Firmware: an average rating below this raises the flag.","Прошивка: средняя оценка ниже этого значения ставит флаг."],
+[8585,"i32",5,"","f",11,"Curve: output values","Кривая: выходные значения","Firmware: five-point curve; its input points are in the next row.","Прошивка: кривая из пяти точек, входные точки в следующей строке."],
+[8605,"i32",5,"","f",11,"Curve: input points","Кривая: входные точки","Firmware: input axis for the previous row.","Прошивка: входная ось для предыдущей строки."],
+[8625,"u8",1,"","f",12,"Fog detection on","Распознавание тумана включено","Firmware: 0 switches fog detection off.","Прошивка: 0 отключает распознавание тумана."],
+[8626,"s16",1,"km/h","f",12,"Fog detection: maximum speed","Туман: максимальная скорость","Firmware: inactive above this speed.","Прошивка: выше этой скорости не работает."],
+[8628,"s16",1,"km/h","f",12,"Fog detection: minimum speed","Туман: минимальная скорость","Firmware: inactive below this speed. The notes call it hcw_filter_frames, which is wrong.","Прошивка: ниже этой скорости не работает. В заметках ошибочно названо hcw_filter_frames."],
+[8630,"s16",1,"","m",12,"Fog detection: input limit","Туман: предел входного значения","Firmware: inactive when an input value (probably brightness) is above this.","Прошивка: не работает, если входное значение (вероятно, яркость) выше.",[["0000","Golf GTI/A3 3d/A3 SB/A3 Lim"],["3200","TT"]]],
+[8632,"i32",1,"ms","f",12,"Fog reported after","Туман сообщается через","Firmware: set delay of the fog flag. NOT a hands-off time, although the \"32_64sec\" file changes it to 32767.","Прошивка: задержка установки флага тумана. Это НЕ время без рук на руле, хотя файл \"32_64sec\" меняет его на 32767."],
+[8636,"i32",1,"ms","f",12,"Fog cleared after","Туман снимается через","Firmware: clear delay of the fog flag. NOT a hands-off time, see previous row.","Прошивка: задержка сброса флага тумана. Это НЕ время без рук на руле, см. предыдущую строку.",[["b80b0000","Golf GTI"],["10270000","A3 3d/A3 SB/A3 Lim/TT"]]],
+[8640,"i32",1,"","m",12,"Fog: image parameter","Туман: параметр изображения","Firmware: read by the fog image evaluation. 104857 is 0.1 in Q20 format.","Прошивка: читается при анализе изображения на туман. 104857 = 0,1 в формате Q20."],
+[8644,"i32",1,"","f",12,"Fog, light mode A: threshold 1","Туман, режим света A: порог 1","Firmware: also used to calculate the fog confidence (0-100 %).","Прошивка: также используется для расчёта уверенности (0-100 %).",[["54000000","Golf GTI/A3 3d/A3 SB/A3 Lim"],["41000000","TT"]]],
+[8648,"i32",1,"","f",12,"Fog, light mode A: threshold 2","Туман, режим света A: порог 2","Firmware: also used to calculate the fog confidence.","Прошивка: также используется для расчёта уверенности.",[["09000000","Golf GTI/A3 3d/A3 SB/A3 Lim"],["0f000000","TT"]]],
+[8652,"i32",1,"","f",12,"Fog confidence scale","Масштаб уверенности тумана","Firmware: divisor in the confidence formula, not a time.","Прошивка: делитель в формуле уверенности, а не время."],
+[8656,"i32",3,"","l",12,"Unused in every file","Не используется","All zero, no reader found.","Все нули, чтение не найдено."],
+[8668,"i32",2,"","m",12,"Blocked camera: timer offsets","Загрязнение камеры: поправки","Firmware: added to built-in values in the blocked-camera detection.","Прошивка: добавляются к встроенным значениям контроля загрязнения."],
+[8676,"i32",1,"","f",12,"Fog, light mode B: threshold 1","Туман, режим света B: порог 1","Firmware: counterpart of 0x21C4.","Прошивка: аналог 0x21C4.",[["1f000000","Golf GTI/A3 3d/A3 SB/A3 Lim"],["3c000000","TT"]]],
+[8680,"i32",1,"","f",12,"Fog, light mode A: threshold 4","Туман, режим света A: порог 4","","",[["2b000000","Golf GTI/A3 3d/A3 SB/A3 Lim"],["2d000000","TT"]]],
+[8684,"i32",1,"","f",12,"Fog, light mode A: threshold 3","Туман, режим света A: порог 3","","",[["0d000000","Golf GTI/A3 3d/A3 SB/A3 Lim"],["0e000000","TT"]]],
+[8688,"i32",1,"","f",12,"Fog, light mode B: threshold 4","Туман, режим света B: порог 4","",""],
+[8692,"i32",1,"","f",12,"Fog, light mode B: threshold 3","Туман, режим света B: порог 3","","",[["05000000","Golf GTI/A3 3d/A3 SB/A3 Lim"],["0c000000","TT"]]],
+[8696,"i32",1,"","f",12,"Fog, light mode B: threshold 2","Туман, режим света B: порог 2","Firmware: counterpart of 0x21C8.","Прошивка: аналог 0x21C8.",[["02000000","Golf GTI/A3 3d/A3 SB/A3 Lim"],["04000000","TT"]]],
+[8700,"u8",1,"","f",13,"High beam assist on","Ассистент дальнего света включён","Firmware: enable flag checked by the high beam logic. Switch-on speeds come from another input, not from this dataset.","Прошивка: флаг включения логики дальнего света. Скорости включения берутся из другого источника, не из датасета."],
+[8701,"u16",5,"","l",13,"Light function limits","Пределы световой функции","No reader found; the position suggests light functions.","Чтение не найдено; по положению относится к световым функциям."],
+[8711,"u8",1,"","l",13,"Second function enable","Включение второй функции","No reader found.","Чтение не найдено."],
+[8712,"u16",2,"%","l",13,"Balance (left/right)","Баланс (лево/право)","",""],
+[8716,"i32",2,"","l",13,"Upper / lower limit","Верхний / нижний предел","",""],
+[8724,"i32",7,"","l",13,"Counters and thresholds","Счётчики и пороги","",""],
+[8752,"u16",1,"","l",13,"Threshold","Порог","",""],
+[8754,"i32",1,"","m",13,"High beam: ignore debounce condition","Дальний: игнорировать условие задержки","Firmware: a non-zero value skips one condition of the state \"Debounce\".","Прошивка: ненулевое значение пропускает одно условие состояния \"Debounce\"."],
+[8758,"u8",2,"","l",13,"Reserved flags","Резервные флаги","",""],
+[8760,"u8",1,"","m",13,"High beam: operating mode","Дальний: режим работы","Firmware: selects between automatic and manual/disabled handling.","Прошивка: выбор между автоматическим и ручным/отключённым режимом."],
+[8761,"s16",7,"","l",13,"Signed axis limits","Пределы оси со знаком","-33, -500, 500: probably left/right or up/down limits.","-33, -500, 500: вероятно, пределы влево/вправо или вверх/вниз."],
+[8775,"u16",5,"","l",13,"Curve or limit points","Точки кривой или пределы","",""],
+[8785,"i32",1,"m","m",13,"High beam: vehicle distance limit","Дальний: предел расстояния до машины","Firmware: separates overtaking from drive-past for tracked vehicles.","Прошивка: разделяет обгон и встречный разъезд для отслеживаемых машин."],
+[8789,"u16",2,"","l",13,"Range (left/right)","Диапазон (лево/право)","",""],
+[8793,"i32",3,"","l",13,"Reserved","Резерв","",""],
+[8805,"i32",2,"","l",13,"Limits on / off","Пределы вкл / выкл","60 / 50 looks like a hysteresis. No reader found.","60 / 50 похоже на гистерезис. Чтение не найдено."],
+[8813,"i32",4,"","m",13,"Light function: vehicle distance limits","Свет: пределы расстояния до машин","Firmware: read by the light function. All zero in every file.","Прошивка: читается световой функцией. Во всех файлах нули."],
+[8829,"i32",2,"s","m",13,"Light function: timers for other vehicles","Свет: таймеры для других машин","Firmware: 255 means no limit. All zero in every file.","Прошивка: 255 = без ограничения. Во всех файлах нули."],
+[8837,"f32",1,"m","f",14,"Minimum lane width","Минимальная ширина полосы","Firmware: line pairs closer together are rejected (0.4 m less is allowed for some line types). Not a driver torque.","Прошивка: более близкие пары линий отбрасываются (для некоторых типов линий допускается на 0,4 м меньше). Это не момент на руле."],
+[8841,"f32",1,"m","f",14,"Maximum lane width","Максимальная ширина полосы","Firmware: line pairs further apart are rejected. The 5.5 torque threshold in the notes is a separate constant built into the code.","Прошивка: более далёкие пары линий отбрасываются. Порог момента 5,5 из заметок является отдельной константой в коде."],
+[8845,"f32",1,"","m",14,"Lane detection: tolerance","Распознавание полосы: допуск","Firmware: read by lane detection. Exact role unknown.","Прошивка: читается распознаванием полосы. Точная роль неизвестна."],
+[8849,"u8",1,"","m",14,"Lane detection: skip a step","Распознавание полосы: пропуск шага","Firmware: a non-zero value skips one step of lane detection.","Прошивка: ненулевое значение пропускает один шаг распознавания полосы."],
+[8850,"u8",1,"","m",14,"Lane detection: option","Распознавание полосы: опция","Firmware: passed to lane detection as on/off.","Прошивка: передаётся в распознавание полосы как вкл/выкл."],
+[8851,"u8",1,"","l",14,"Lane detection: option 2","Распознавание полосы: опция 2","",""],
+[8852,"f32",1,"","l",14,"Lane detection: range or percent","Распознавание полосы: дальность или процент","",""],
+[8856,"u8",1,"","m",14,"Lane evaluation: enable","Оценка полосы: включение","Firmware: 0 skips the step that uses the next value.","Прошивка: 0 пропускает шаг, использующий следующее значение."],
+[8857,"f32",1,"","m",14,"Lane evaluation: limit","Оценка полосы: предел","Firmware: capped by a built-in maximum.","Прошивка: ограничено встроенным максимумом."],
+[8861,"u8",1,"","l",14,"Lane detection: switch","Распознавание полосы: переключатель","",""],
+[8862,"f32",5,"","m",14,"Lane detection: thresholds","Распознавание полосы: пороги","Firmware: all five are read by lane detection and compared with line measurements.","Прошивка: все пять читаются распознаванием полосы и сравниваются с параметрами линий."],
+[8882,"u8",1,"","l",14,"Switch","Переключатель","",""],
+[8883,"u8",1,"","m",14,"Module \"lsg\": enable","Модуль \"lsg\": включение","Firmware: 0 switches off one calculation in the module lsg.","Прошивка: 0 отключает один расчёт в модуле lsg."],
+[8884,"f32",1,"","l",14,"Tolerance","Допуск","",""],
+[8888,"f32",1,"","l",14,"Range","Диапазон","",""],
+[8892,"u8",1,"","m",14,"Module \"lsg\": input value","Модуль \"lsg\": входное значение","Firmware: used in the same calculation as 0x22B3.","Прошивка: используется в том же расчёте, что и 0x22B3."],
+[8893,"u8",1,"","l",14,"Final mode","Конечный режим","",""],
+[8894,"crc",1,"","f",15,"CRC16/ARC over 0x0000-0x22BD","CRC16/ARC по 0x0000-0x22BD","Verified on seven files. Recalculated automatically after every edit.","Проверено на семи файлах. Пересчитывается автоматически после каждой правки."]
+];
+// Адреса полей, уточнённых по анализу прошивки (фиолетовые строки).
+const FW=new Set([4,44,145,7424,7469,7565,7569,7581,7769,7772,7775,8425,8429,8433,8441,8449,8457,8465,8473,8481,8489,8497,8501,8505,8509,8513,8521,8529,8533,8537,8538,8539,8543,8547,8549,8550,8552,8554,8555,8557,8559,8560,8562,8564,8565,8567,8569,8573,8577,8581,8585,8605,8625,8626,8628,8630,8632,8636,8640,8644,8648,8652,8656,8668,8676,8680,8684,8688,8692,8696,8700,8701,8711,8752,8754,8758,8760,8761,8775,8785,8805,8813,8829,8837,8841,8845,8849,8850,8851,8852,8856,8857,8861,8862,8882,8883,8884,8888,8892,8893]);
+const T={
+ru:{ttl:"Редактор параметрии A5",sub:"камера 5Q0980653G, датасет 8896 байт",lang:"ENG",open:"Открыть параметрию…",cmp:"Добавить для сравнения…",reset:"Сбросить",save:"Собрать XML",q:"Название или адрес…",oc:"Только изменённые",od:"Только отличия",none:"Файл не открыт",drop:"Откройте или перетащите XML / ZIP с параметрией камеры A5",
+note:"Многие названия здесь всё ещё предположения. «Подтверждено» значит, что смысл поля следует из реальных данных автомобилей или из декомпилированной прошивки камеры (0060), а не что запись безопасна. Камера влияет на рулевое управление: сохраните исходный файл и не меняйте поля с пометкой «догадка».",
+fw:"Только из анализа прошивки",fwNote:"Фиолетовые строки: результат анализа прошивки. Название, единица, описание или уверенность определены либо уточнены после изучения декомпилированной прошивки камеры (0060). Сами числа читаются из открытого файла. Фиолетовый цвет не означает «подтверждено»: смотрите на пометку уверенности.",
+all:"Любая уверенность",f:"подтверждено",m:"вероятно",l:"догадка",h:["Параметр","Уверенность","Значение","Исходное"],seen:"В датасетах: ",hex:"байт, показать",crcok:"CRC верна",crcbad:"CRC неверна",size:"Это не датасет 5Q0980653G: ожидается блок 8896 байт, в файле ",noblk:"В файле нет блоков параметрии",badblk:"Повреждённые данные блока XML",zip:"ZIP не удалось прочитать",saved:"Сохранён файл ",err:"Сначала исправьте поля, отмеченные красным",nomatch:"Ничего не найдено"},
+en:{ttl:"A5 parametrization editor",sub:"5Q0980653G camera, 8896-byte dataset",lang:"РУС",open:"Open parametrization…",cmp:"Add for comparison…",reset:"Reset",save:"Build XML",q:"Name or address…",oc:"Changed only",od:"Differences only",none:"No file open",drop:"Open or drop an A5 camera parametrization XML / ZIP",
+note:"Many names here are still guesses. “Confirmed” means the meaning follows from real vehicle data or from the decompiled camera firmware (0060), not that writing it is safe. The camera affects steering: keep the original file and leave fields marked “guess” alone.",
+fw:"From firmware analysis only",fwNote:"Purple rows come from firmware analysis: the name, unit, description or confidence was worked out or revised after studying the decompiled camera firmware (0060). The numbers themselves are read from the opened file. Purple does not mean confirmed: check the confidence label.",
+all:"Any confidence",f:"confirmed",m:"likely",l:"guess",h:["Parameter","Confidence","Value","Original"],seen:"Seen in: ",hex:"bytes, show",crcok:"CRC valid",crcbad:"CRC invalid",size:"Not a 5Q0980653G dataset: expected an 8896-byte block, the file has ",noblk:"No parametrization blocks in the file",badblk:"Damaged XML block data",zip:"Could not read the ZIP",saved:"Saved ",err:"Fix the fields marked in red first",nomatch:"Nothing found"}};
+const LEN=8896,SZ={f32:4,i32:4,q16:4,q20:4,a4:4,u16:2,s16:2,u8:1,crc:2},$=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let lang=/lang=en/.test(location.hash)?"en":/lang=ru/.test(location.hash)?"ru":(navigator.language||"").startsWith("ru")?"ru":"en",MAIN=null,CMP=[];
+const t=k=>T[lang][k];
+function crc16(b){let c=0;for(let i=0;i<LEN-2;i++){c^=b[i];for(let k=0;k<8;k++)c=c&1?(c>>>1)^0xA001:c>>>1}return c}
+const crcOk=b=>crc16(b)===(b[LEN-2]|b[LEN-1]<<8);
+function fixCrc(b){const c=crc16(b);b[LEN-2]=c&255;b[LEN-1]=c>>8}
+const dvOf=b=>new DataView(b.buffer,b.byteOffset,b.length);
+const same=(a,b,o,n)=>{for(let i=o;i<o+n;i++)if(a[i]!==b[i])return false;return true};
+const size=f=>f[1]==="hex"?f[2]:SZ[f[1]]*f[2];
+const changed=f=>MAIN&&f[1]!=="crc"&&!same(MAIN.cur,MAIN.orig,f[0],size(f));
+function short32(v){for(let p=1;p<=9;p++){const s=Number(v.toPrecision(p));if(Math.fround(s)===v)return String(s)}return String(v)}
+function fixed(raw,s){for(let d=0;d<=8;d++){const x=(raw/s).toFixed(d);if(Math.round(Number(x)*s)===raw)return String(Number(x))}return String(raw/s)}
+function get(b,o,ty){const d=dvOf(b);switch(ty){
+ case"f32":return short32(d.getFloat32(o,true));case"i32":return String(d.getInt32(o,true));case"q16":return fixed(d.getInt32(o,true),65536);case"q20":return fixed(d.getInt32(o,true),1048576);
+ case"u16":return String(d.getUint16(o,true));case"s16":return String(d.getInt16(o,true));case"u8":return String(b[o]);case"a4":return String.fromCharCode(...b.slice(o,o+4));case"crc":return"0x"+d.getUint16(o,true).toString(16).toUpperCase().padStart(4,"0")}}
+function put(b,o,ty,s){const d=dvOf(b);s=s.trim();
+ if(ty==="a4"){if(!/^[ -~]{4}$/.test(s))return false;for(let i=0;i<4;i++)b[o+i]=s.charCodeAt(i);return true}
+ if(!/^-?(\d+([.,]\d*)?|[.,]\d+)(e[+-]?\d+)?$/i.test(s))return false;
+ let v=Number(s.replace(",","."));
+ if(ty==="f32"){if(!Number.isFinite(Math.fround(v)))return false;d.setFloat32(o,v,true);return true}
+ if(ty==="q16"||ty==="q20")v=Math.round(v*(ty==="q16"?65536:1048576));
+ const L={i32:[-2147483648,2147483647],q16:[-2147483648,2147483647],q20:[-2147483648,2147483647],u16:[0,65535],s16:[-32768,32767],u8:[0,255]}[ty];
+ if(!Number.isInteger(v)||v<L[0]||v>L[1])return false;
+ if(ty==="u8")b[o]=v;else if(ty==="u16")d.setUint16(o,v,true);else if(ty==="s16")d.setInt16(o,v,true);else d.setInt32(o,v,true);return true}
+const hexs=(b,o,n)=>[...b.slice(o,o+n)].map(x=>x.toString(16).toUpperCase().padStart(2,"0")).join(" ");
+function text(b,f){if(f[1]==="hex")return hexs(b,f[0],Math.min(16,f[2]))+(f[2]>16?" …":"");const r=[];for(let i=0;i<f[2];i++)r.push(get(b,f[0]+i*SZ[f[1]],f[1]));
+ return r.length>12?r.slice(0,12).join(" ")+" …":r.join(f[1]==="a4"?"":"  ")}
+function fromHex(h,f){const b=new Uint8Array(h.length/2);for(let i=0;i<b.length;i++)b[i]=parseInt(h.substr(i*2,2),16);return text(b,[0,f[1],f[2]])}
+
+async function unzip(buf){const u=new Uint8Array(buf),d=new DataView(buf),out=[];let e=u.length-22;while(e>=0&&d.getUint32(e,true)!==0x06054b50)e--;if(e<0)throw Error(t("zip"));
+ let p=d.getUint32(e+16,true);for(let i=d.getUint16(e+10,true);i>0;i--){const m=d.getUint16(p+10,true),cs=d.getUint32(p+20,true),nl=d.getUint16(p+28,true),lo=d.getUint32(p+42,true),name=new TextDecoder().decode(u.subarray(p+46,p+46+nl));
+ p+=46+nl+d.getUint16(p+30,true)+d.getUint16(p+32,true);if(!/\.xml$/i.test(name)||/__MACOSX/.test(name))continue;const s=lo+30+d.getUint16(lo+26,true)+d.getUint16(lo+28,true),raw=u.subarray(s,s+cs);
+ let x=raw;if(m===8)x=new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer());else if(m!==0)continue;
+ out.push([new TextDecoder("utf-8",{ignoreBOM:true}).decode(x),name.split("/").pop()])}return out}
+function parse(txt,name){const found=[];let m;
+ const add=(body,start,zdc)=>{if(!/^\s*0x[0-9a-f]{1,2}(?:(?:\s*[,;]\s*|\s+)0x[0-9a-f]{1,2})*\s*[,;]?\s*$/i.test(body))throw Error(t("badblk"));found.push({body,start,zdc,b:Uint8Array.from(body.match(/0x[0-9a-f]{1,2}/gi),x=>parseInt(x,16))})};
+ const r=/<PARAMETER_DATA\b([^>]*)>([^<]*)<\/PARAMETER_DATA>/g;while(m=r.exec(txt))add(m[2],m.index+m[0].indexOf(">")+1,(/ZDC_NAME="([^"]*)"/.exec(m[1])||[])[1]);
+ if(!found.length){const z=/<DATEN>([^<]*)<\/DATEN>/g;while(m=z.exec(txt))add(m[1],m.index+7,(/<DATEN-NAME>([^<]*)</.exec(txt)||[])[1])}
+ if(!found.length)throw Error(t("noblk"));const x=found.find(k=>k.b.length===LEN);if(!x)throw Error(t("size")+found.map(k=>k.b.length).join(", "));
+ return{name,txt,start:x.start,body:x.body,zdc:x.zdc||"",orig:x.b,cur:x.b.slice(),ok:crcOk(x.b)}}
+async function read(file){const list=/\.zip$/i.test(file.name)?await unzip(await file.arrayBuffer()):[[new TextDecoder("utf-8",{ignoreBOM:true}).decode(await file.arrayBuffer()),file.name]];
+ let err;const ok=[];for(const[x,n]of list)try{ok.push(parse(x,n))}catch(e){err=e}if(!ok.length)throw err||Error(t("noblk"));return ok}
+// Меняем только байты: разделители и остальной XML остаются как в исходнике.
+function build(){let i=0;const body=MAIN.body.replace(/0x[0-9a-f]{1,2}/gi,k=>{const v=MAIN.cur[i],o=MAIN.orig[i++];if(v===o)return k;const h=v.toString(16).padStart(2,"0");return"0x"+(/[A-F]/.test(MAIN.body)?h.toUpperCase():h)});
+ return MAIN.txt.slice(0,MAIN.start)+body+MAIN.txt.slice(MAIN.start+MAIN.body.length)}
+
+let toastT;function toast(s){$("toast").textContent=s;$("toast").hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>$("toast").hidden=true,5000)}
+function status(){
+ $("files").innerHTML=MAIN?`<span class="chip main">${esc(MAIN.name)}</span><span>${esc(MAIN.zdc)}</span><span class="${MAIN.ok?"ok":"bad"}">${t(MAIN.ok?"crcok":"crcbad")}</span>`+CMP.map((c,i)=>`<span class="chip">${esc(c.name)} <button data-rm="${i}" aria-label="×">×</button></span>`).join(""):esc(t("none"));
+ for(const b of["bCmp","bReset","bSave"])$(b).disabled=!MAIN;$("odL").hidden=!CMP.length;
+ $("nav").innerHTML=GROUPS.map((g,i)=>{const n=FIELDS.filter(f=>f[5]===i&&changed(f)).length;return`<a href="#g-${g[0]}" data-g="${g[0]}">${esc(g[lang==="en"?1:2])}${n?`<span>${n}</span>`:""}</a>`}).join("")}
+function row(f,i){const en=lang==="en",ty=f[1],a="0x"+f[0].toString(16).toUpperCase().padStart(4,"0"),nm=f[en?6:7],ds=f[en?8:9];let v;
+ if(ty==="hex")v=`<details><summary>${f[2]} ${t("hex")}</summary><textarea data-f="${i}" spellcheck="false" aria-label="${esc(nm)}">${hexs(MAIN.cur,f[0],f[2])}</textarea></details>`;
+ else v=`<div class="vals${f[2]>4?" many":""}">`+Array.from({length:f[2]},(_,k)=>{const o=f[0]+k*SZ[ty];return`<input data-f="${i}" data-k="${k}" aria-label="${esc(nm)} ${k+1}" value="${esc(get(MAIN.cur,o,ty))}"${ty==="crc"?" disabled id=\"crc\"":""} class="${ty!=="crc"&&!same(MAIN.cur,MAIN.orig,o,SZ[ty])?"ch":""}">`}).join("")+(f[3]?`<span>${esc(f[3])}</span>`:"")+"</div>";
+ return`<tr id="r${i}" class="${FW.has(f[0])?"fw":""}${changed(f)?" changed":""}"><td class="nm"><code>${a}</code><b>${esc(nm)}</b>${ds?`<div class="d">${esc(ds)}</div>`:""}${f[10]?`<div class="seen">${t("seen")}${f[10].map(s=>esc(s[1])+" <b>"+esc(fromHex(s[0],f))+"</b>").join(" · ")}</div>`:""}</td><td><span class="c ${f[4]}">${t(f[4])}</span></td><td>${v}</td><td class="o">${esc(text(MAIN.orig,f))}</td>${CMP.map(c=>`<td class="o${same(c.orig,MAIN.cur,f[0],size(f))?"":" ne"}">${esc(text(c.orig,f))}</td>`).join("")}</tr>`}
+function render(){document.documentElement.lang=lang;document.title=t("ttl")+" — 5Q0980653G";
+ for(const[k,v]of[["ttl","ttl"],["sub","sub"],["bLang","lang"],["bOpen","open"],["bCmp","cmp"],["bReset","reset"],["bSave","save"],["ocT","oc"],["odT","od"],["note","note"],["fwT","fw"],["fwNote","fwNote"]])$(k).textContent=t(v);
+ $("q").placeholder=t("q");$("q").setAttribute("aria-label",t("q"));const cv=$("conf").value;$("conf").innerHTML=["","f","m","l"].map(c=>`<option value="${c}">${t(c||"all")}</option>`).join("");$("conf").value=cv;$("conf").setAttribute("aria-label",t("h")[1]);
+ status();if(!MAIN){$("out").innerHTML=`<div class="empty">${esc(t("drop"))}</div>`;return}
+ const q=$("q").value.trim().toLowerCase(),num=/^(0x)?[0-9a-f]{2,4}$/.test(q)?parseInt(q,16):-1;let h="";
+ GROUPS.forEach((g,gi)=>{const rs=FIELDS.map((f,i)=>[f,i]).filter(([f])=>f[5]===gi&&(!cv||f[4]===cv)&&(!$("oc").checked||changed(f))&&(!$("fw").checked||FW.has(f[0]))&&(!CMP.length||!$("od").checked||CMP.some(c=>!same(c.orig,MAIN.cur,f[0],size(f))))&&(!q||f.slice(6,10).join(" ").toLowerCase().includes(q)||(num>=f[0]&&num<f[0]+size(f))));
+  if(rs.length)h+=`<section class="card" id="g-${g[0]}"><h2>${esc(g[lang==="en"?1:2])}</h2><table><tr>${t("h").concat(CMP.map(c=>c.name)).map(x=>`<th>${esc(x)}</th>`).join("")}</tr>${rs.map(([f,i])=>row(f,i)).join("")}</table></section>`});
+ $("out").innerHTML=h||`<div class="empty">${esc(t("nomatch"))}</div>`}
+$("out").addEventListener("change",e=>{const el=e.target;if(el.dataset.f===undefined)return;const f=FIELDS[el.dataset.f];let ok;
+ if(f[1]==="hex"){const p=el.value.trim().split(/[\s,]+/);ok=p.length===f[2]&&p.every(x=>/^(0x)?[0-9a-f]{1,2}$/i.test(x));if(ok)p.forEach((x,i)=>MAIN.cur[f[0]+i]=parseInt(x,16))}
+ else{const o=f[0]+el.dataset.k*SZ[f[1]];ok=el.value.trim()===get(MAIN.cur,o,f[1])||put(MAIN.cur,o,f[1],el.value);if(ok){el.value=get(MAIN.cur,o,f[1]);el.classList.toggle("ch",!same(MAIN.cur,MAIN.orig,o,SZ[f[1]]))}}
+ el.classList.toggle("err",!ok);if(!ok)return;
+ if(FIELDS.some(changed))fixCrc(MAIN.cur);else MAIN.cur.set(MAIN.orig);
+ $("r"+el.dataset.f).classList.toggle("changed",changed(f));if($("crc"))$("crc").value=get(MAIN.cur,LEN-2,"crc");status()});
+async function open(fs,cmp){try{for(const file of fs){const r=await read(file);if(cmp)CMP.push(...r);else{MAIN=r.shift();CMP=r}}render()}catch(e){toast(file_(fs)+e.message)}}
+const file_=fs=>fs.length===1?fs[0].name+": ":"";
+$("bOpen").onclick=()=>$("fMain").click();$("bCmp").onclick=()=>$("fCmp").click();
+$("fMain").onchange=e=>{const l=[...e.target.files];e.target.value="";if(l.length)open(l)};$("fCmp").onchange=e=>{const l=[...e.target.files];e.target.value="";open(l,true)};
+$("bReset").onclick=()=>{MAIN.cur=MAIN.orig.slice();render()};
+$("bLang").onclick=()=>{lang=lang==="en"?"ru":"en";history.replaceState(null,"","#lang="+lang);render()};
+$("bSave").onclick=()=>{if(document.querySelector("#out .err"))return toast(t("err"));const n=MAIN.name.replace(/\.xml$/i,"")+"_edited.xml",a=document.createElement("a");a.href=URL.createObjectURL(new Blob([build()],{type:"application/xml"}));a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);toast(t("saved")+n)};
+$("files").onclick=e=>{const i=e.target.dataset.rm;if(i!==undefined){CMP.splice(i,1);render()}};
+$("nav").onclick=e=>{const a=e.target.closest("a");if(!a)return;e.preventDefault();$("g-"+a.dataset.g)?.scrollIntoView()};
+for(const id of["q","conf","oc","od","fw"])$(id).addEventListener("input",render);
+document.addEventListener("dragover",e=>e.preventDefault());document.addEventListener("drop",e=>{e.preventDefault();if(e.dataTransfer.files.length)open([...e.dataTransfer.files].slice(0,1))});
+render();
+</script>
+</body>
+</html>

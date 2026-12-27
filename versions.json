@@ -10,5 +10,9 @@
     "55":  {
                "updated":  "2026-12-15T14:24:17Z",
                "sha256":  "41f4c6e3c641c67a1ae3beaf30e5138a76ca77f28d9b1b5054602f3f10daeab5"
+           },
+    "a5":  {
+               "updated":  "2026-12-27T09:34:28Z",
+               "sha256":  "0862ceac932f5cfd7e387f8b0f022d0559161efdd3fa33d7fe9bfdddb9f7ac7e"
            }
 }
