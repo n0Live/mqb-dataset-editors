@@ -299,6 +299,48 @@ const staticTranslations = collectStaticTranslations();
 
 // Данные и состояние интерфейса общие для обеих языковых версий.
 let MAIN = null;
+
+// Invalid edits belong to the current document, including fields hidden by filters.
+const pendingEdits=new Map();
+const editKey=t=>t.dataset.in;
+let inputNotice,watchEdits;
+function showPending(){
+ if(!pendingEdits.size){
+  watchEdits?.disconnect();inputNotice?.remove();inputNotice=null;return;
+ }
+ const enUI=document.documentElement.lang.startsWith('en');
+ if(!inputNotice){
+  inputNotice=document.createElement('aside');
+  inputNotice.setAttribute('role','alert');
+  inputNotice.style.cssText='position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:10000;background:#fff4dc;color:#562600;border:1px solid #b96624;padding:10px 14px;border-radius:8px;max-width:92vw';
+  const discard=document.createElement('button');discard.type='button';
+  discard.onclick=()=>{clearPending();renderEditor()};
+  inputNotice.append(document.createElement('span'),discard);
+  document.body.append(inputNotice);
+  watchEdits=new MutationObserver(showPending);
+  watchEdits.observe(document.body,{childList:true,subtree:true});
+  watchEdits.observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+ }
+ const msg=(enUI?'Export blocked. Invalid fields · ':'Сохранение заблокировано. Ошибочных полей · ')+pendingEdits.size+' ';
+ const label=enUI?'Discard invalid input':'Отменить ошибочный ввод';
+ if(inputNotice.firstChild.textContent!==msg)inputNotice.firstChild.textContent=msg;
+ if(inputNotice.lastChild.textContent!==label)inputNotice.lastChild.textContent=label;
+ for(const t of document.querySelectorAll('input[data-in]')){
+  const v=pendingEdits.get(editKey(t));
+  if(v===undefined||t.getAttribute('aria-invalid')==='true')continue;
+  t.value=v;t.classList.add('err');t.setAttribute('aria-invalid','true');
+ }
+}
+function rememberInvalid(t){
+ pendingEdits.set(editKey(t),t.value);
+ t.classList.add('err');t.setAttribute('aria-invalid','true');showPending();
+}
+function acceptInput(t){
+ t.classList.remove('err');t.removeAttribute('aria-invalid');
+ if(pendingEdits.delete(editKey(t)))showPending();
+}
+function clearPending(){pendingEdits.clear();showPending()}
+
 const CMP = [];
 const S={cfg:{row:0,chassis:null,bend:null,sens:null,glw:null,steer:null,coding:''},expert:false,q:'',onlyChanged:false,onlyDiff:false,psd:true,tab:'fields',open:{},hexBlock:-1,hexSel:null};
 const LAYOUTS=[{"id":"p5f","name":"5FA13C78","start":1,"len":2032,"idOff":0,"idv":1604402296,"crc":16,"runs":[[8,4,7],[21,19,12],[34,31,2],[36,34,3],[40,38,1],[42,40,2],[46,42,15],[68,64,16],[88,80,34],[126,114,32],[160,146,10],[172,156,24],[198,180,106],[304,296,8],[312,306,58],[372,364,124],[500,488,328],[832,816,40],[874,858,4],[878,864,26],[906,896,50],[992,948,22],[1016,970,104],[1124,1074,24],[1148,1100,168],[1388,1272,224],[1614,1510,294],[1948,1804,48],[4096,0,4],[4107,11,8],[4129,33,1],[4133,37,1],[4135,39,1],[4153,57,7],[4382,286,10],[4400,304,2],[4952,856,2],[4958,862,2],[4986,890,6],[5042,946,2],[5194,1098,2],[5364,1268,4],[5592,1496,14],[5948,1852,178]]},{"id":"pas","name":"668C67EE","start":1,"len":2032,"idOff":0,"idv":1720477678,"crc":16,"runs":[[8,4,6],[70,60,14],[88,74,34],[126,108,6],[152,130,2],[164,138,2],[188,156,4],[214,176,2],[220,180,2],[228,186,76],[304,272,8],[312,282,22],[390,322,102],[500,426,4],[510,434,238],[754,674,14],[768,706,50],[824,758,4],[832,762,40],[874,804,4],[878,810,14],[892,826,10],[906,842,28],[942,876,8],[992,886,22],[1016,908,60],[1080,970,40],[1124,1010,24],[1148,1036,168],[1388,1208,224],[1614,1450,78],[1712,1528,164],[1948,1772,48],[4382,262,10],[4400,280,2],[4952,802,2],[4958,808,2],[4986,836,6],[5194,1034,2],[5364,1204,4]]},{"id":"t285","name":"2635BA0F","start":2560,"len":2048,"idOff":4,"idv":641055247,"crc":32,"runs":[[8,8,6],[68,62,16],[88,78,34],[126,112,32],[160,144,10],[172,154,24],[198,178,104],[304,284,66],[372,352,124],[500,480,328],[832,812,40],[874,854,2],[878,858,26],[906,886,50],[992,936,22],[1016,958,104],[1124,1068,192],[1388,1260,224],[1614,1486,294],[1948,1780,48],[4952,852,2],[4986,884,2]]},{"id":"4b","name":"DF247726","start":2560,"len":2048,"idOff":4,"idv":3743708966,"crc":32,"runs":[[0,0,2048]],"cmpOnly":1}];
@@ -1152,28 +1194,35 @@ async function unzipXmls(buf){
 
 /* ---------- Разбор XML ---------- */
 function parseXml(text,name){
+  const readBlock=(address,body)=>{if(!/^(?:0x)?[0-9a-f]{1,8}$/i.test(String(address||"").trim())||!/^\s*0x[0-9A-Fa-f]{1,2}(?:(?:\s*[,;]\s*|\s+)0x[0-9A-Fa-f]{1,2})*\s*[,;]?\s*$/.test(body))throw new Error(LANG==='en'?'Invalid address or XML data':'Неверный адрес или данные XML');return body.match(/0x[0-9A-Fa-f]{1,2}/g)};
+ // Keep UTF-16 offsets into the original XML for byte-preserving export.
+ const xml=text.replace(/<!--[\s\S]*?(?:-->|$)|<\?[\s\S]*?(?:\?>|$)|<!\[CDATA\[[\s\S]*?(?:\]\]>|$)/g,s=>' '.repeat(s.length));
+
   const re=/<PARAMETER_DATA\b([^>]*)>([^<]*)<\/PARAMETER_DATA>/g;const blocks=[];let m;
-  while((m=re.exec(text))){
+  while((m=re.exec(xml))){
     const attrs={};m[1].replace(/(\w+)="([^"]*)"/g,(_,k,v)=>{attrs[k]=v});
     const start=parseInt(attrs.START_ADDRESS,16);
-    const toks=m[2].match(/0x[0-9A-Fa-f]{1,2}/g)||[];
+    const toks=readBlock(attrs.START_ADDRESS,m[2]);
     const bytes=Uint8Array.from(toks.map(t=>parseInt(t,16)));
     blocks.push({start,attrs,orig:bytes,cur:bytes.slice(),cStart:m.index+m[0].indexOf('>')+1,cEnd:m.index+m[0].lastIndexOf('<'),lower:/0x[0-9a-f]*[a-f]/.test(m[2]),crc0:crcOk(bytes)});
   }
   if(!blocks.length){ // формат VCP/ZDC: <DATENBEREICH> … <START-ADR>, <DATEN>
     const rz=/<DATENBEREICH>([\s\S]*?)<\/DATENBEREICH>/g;let z;
-    while((z=rz.exec(text))){
+    while((z=rz.exec(xml))){
       const inner=z[1],base=z.index+'<DATENBEREICH>'.length;
       const sa=/<START-ADR>([^<]*)</.exec(inner),nm=/<DATEN-NAME>([^<]*)</.exec(inner),dm=/<DATEN>([^<]*)<\/DATEN>/.exec(inner);
       if(!sa||!dm)continue;
-      const toks=dm[1].match(/0x[0-9A-Fa-f]{1,2}/g)||[];const bytes=Uint8Array.from(toks.map(t=>parseInt(t,16)));
+      const toks=readBlock(sa[1],dm[1]);const bytes=Uint8Array.from(toks.map(t=>parseInt(t,16)));
       const cStart=base+dm.index+'<DATEN>'.length;
       blocks.push({start:parseInt(sa[1],16),attrs:{START_ADDRESS:sa[1],ZDC_NAME:nm?nm[1]:'',DIAGNOSTIC_ADDRESS:''},orig:bytes,cur:bytes.slice(),cStart,cEnd:cStart+dm[1].length,lower:/0x[0-9a-f]*[a-f]/.test(dm[1]),crc0:crcOk(bytes)});
     }
   }
   if(!blocks.length)throw new Error(`В файле «${name}» нет блоков параметрии (PARAMETER_DATA или DATENBEREICH)`);
   blocks.sort((a,b)=>a.start-b.start);
+  if(blocks.some(b=>!Number.isSafeInteger(b.start)||!b.orig.length)||new Set(blocks.map(b=>b.start)).size!==blocks.length)
+    throw Error(LANG==='en'?'Invalid or duplicate block address':'Неверный или повторяющийся адрес блока');
   blocks.forEach(tagBlock);
+  if(blocks.filter(b=>b.L&&!b.L.cmpOnly).length>1)throw Error(LANG==='en'?'Multiple compatible blocks':'Несколько подходящих блоков');
   return {name,text,blocks,zdc:blocks[0].attrs.ZDC_NAME||'—',diag:blocks[0].attrs.DIAGNOSTIC_ADDRESS||''};
 }
 async function readAny(file){
@@ -1731,11 +1780,16 @@ function updateCounters(){const n=changeList().length;$('#chgCnt').textContent=n
 
 /* ================= Сборка ================= */
 function build(){
+  if(pendingEdits.size){showPending();return}
+  const bMain=mainA();
+  if(!bMain||detectLayout({orig:bMain.cur,start:bMain.start})!==bMain.L||(bMain.attrs.DIAGNOSTIC_55ESS&&!/^(?:0x)?0*55$/i.test(bMain.attrs.DIAGNOSTIC_55ESS))){
+    toast(LANG==='en'?'Check the dataset structure and diagnostic address':'Проверьте структуру параметрии и диагностический адрес');return
+  }
   const W=warnings(),nw=FIELDS.filter(visible).flatMap(f=>W[f.a]||[]).filter(w=>w.lvl==='warn').length;
   if(nw&&!confirm(`Есть предупреждения (${nw}). Всё равно собрать файл?`))return;
   let text=MAIN.text;
-  for(const b of [...MAIN.blocks].sort((a,b)=>b.cStart-a.cStart)){fixCrc(b.cur);let k=0;
-    const seg=text.slice(b.cStart,b.cEnd).replace(/0x[0-9A-Fa-f]{1,2}/g,()=>{const h=hex2(b.cur[k++]);return '0x'+(b.lower?h.toLowerCase():h)});
+  for(const b of [...MAIN.blocks].sort((a,b)=>b.cStart-a.cStart)){if(b.crc0&&!b.cur.some((x,i)=>x!==b.orig[i]))continue;fixCrc(b.cur);let k=0;
+    const seg=text.slice(b.cStart,b.cEnd).replace(/<!--[\s\S]*?-->|<\?[\s\S]*?\?>|<!\[CDATA\[[\s\S]*?\]\]>|0x[0-9A-Fa-f]{1,2}/g,token=>{if(token.startsWith('<'))return token;const index=k++;if(b.orig[index]===b.cur[index])return token;const h=hex2(b.cur[index]);return '0x'+(b.lower?h.toLowerCase():h)});
     text=text.slice(0,b.cStart)+seg+text.slice(b.cEnd)}
   const chk=parseXml(text,'check');
   for(const b of MAIN.blocks){const c=blk(chk,b.start);if(!c||c.orig.length!==b.cur.length||!crcOk(c.orig)||c.orig.some((v,i)=>v!==b.cur[i])){toast('Ошибка самопроверки — файл не сохранён');return}}
@@ -1750,8 +1804,8 @@ function switchTab(t){S.tab=t;$$('.tab').forEach(b=>b.setAttribute('aria-selecte
 function applyExpert(){document.querySelector('.tab[data-tab="hex"]').hidden=!S.expert;if(!S.expert&&S.tab==='hex')S.tab='fields'}
 function renderAll(){renderFiles();$('#btnCmp').disabled=!MAIN;$('#btnBuild').disabled=!MAIN;renderNav();switchTab(S.tab);updateCounters()}
 async function loadMain(file){
-  try{if(MAIN&&changeList().length&&!confirm('Есть несохранённые изменения. Открыть другой файл?'))return;
-    MAIN=(await readAny(file))[0];S.hexSel=null;S.open={};S.hexBlock=MAIN_BLOCK;rebuildIdx();
+  try{if(MAIN&&(changeList().length||pendingEdits.size)&&!confirm('Есть несохранённые изменения. Открыть другой файл?'))return;
+    MAIN=(await readAny(file))[0];clearPending();S.hexSel=null;S.open={};S.hexBlock=MAIN_BLOCK;rebuildIdx();
     if(MAIN.diag&&!/^(55|4B)$/i.test(MAIN.diag.replace(/^0x0*/i,'')))toast(`Внимание: адрес блока ${MAIN.diag}, ожидался 0x55`);
     renderEditor()}catch(e){toast(e.message)}}
 async function loadCmp(files){for(const f of files){try{CMP.push(...await readAny(f))}catch(e){toast(e.message)}}renderEditor()}
@@ -1766,10 +1820,10 @@ function mount(signal) {
   $('#expert').checked=S.expert;applyExpert();
   on(document,'change',e=>{
     const t=e.target;
-    if(t.dataset.in){const f=FMAP[+t.dataset.in];const v=parseInput(f,t.value);if(v===null){t.classList.add('err');toast('Недопустимое значение');return}apply(f,v)}
+    if(t.dataset.in){const f=FMAP[+t.dataset.in];const v=parseInput(f,t.value);if(v!==null)acceptInput(t);if(v===null){rememberInvalid(t);toast('Недопустимое значение');return}apply(f,v)}
     else if(t.dataset.bit){const [a,i]=t.dataset.bit.split(':').map(Number);const f=FMAP[a];let v=cur(f);v=t.checked?(v|(1<<i)):(v&~(1<<i));apply(f,v)}
   });
-  on(document,'keydown',e=>{const t=e.target;if(t.dataset&&t.dataset.in&&e.key==='Escape'){const f=FMAP[+t.dataset.in];t.value=toInput(f,cur(f));t.classList.remove('err');t.blur()}});
+  on(document,'keydown',e=>{const t=e.target;if(t.dataset&&t.dataset.in&&e.key==='Escape'){const f=FMAP[+t.dataset.in];acceptInput(t);t.value=toInput(f,cur(f));t.classList.remove('err');t.blur()}});
   on(document,'click',e=>{
     const t=e.target.closest('[data-ref],[data-reset],[data-cmp],[data-bits],[data-goto],[data-psd]');if(!t)return;
     if(t.dataset.ref){e.preventDefault();gotoAddr(parseInt(t.dataset.ref,16))}
@@ -1791,7 +1845,7 @@ function mount(signal) {
   $('#fMain').onchange=e=>{if(e.target.files[0])loadMain(e.target.files[0]);e.target.value=''};
   $('#fCmp').onchange=e=>{loadCmp([...e.target.files]);e.target.value=''};
   $('#btnBuild').onclick=build;
-  $('#btnReset').onclick=()=>{if(!confirm('Вернуть все значения к исходным?'))return;MAIN.blocks.forEach(b=>{b.cur=b.orig.slice();if(b.L)ARRL.set(b.cur,b.L);CRCK.set(b.cur,b.crcK)});renderAll()};
+  $('#btnReset').onclick=()=>{if(!confirm('Вернуть все значения к исходным?'))return;clearPending();MAIN.blocks.forEach(b=>{b.cur=b.orig.slice();if(b.L)ARRL.set(b.cur,b.L);CRCK.set(b.cur,b.crcK)});renderAll()};
   on(window,'beforeunload',e=>{if(MAIN&&changeList().length){e.preventDefault();e.returnValue=''}});
   on(document,'dragover',e=>{e.preventDefault();document.body.classList.add('drop')});
   on(document,'dragleave',e=>{if(!e.relatedTarget)document.body.classList.remove('drop')});
@@ -2572,28 +2626,35 @@ async function unzipXmls(buf){
 
 /* ---------- Разбор XML ---------- */
 function parseXml(text,name){
+  const readBlock=(address,body)=>{if(!/^(?:0x)?[0-9a-f]{1,8}$/i.test(String(address||"").trim())||!/^\s*0x[0-9A-Fa-f]{1,2}(?:(?:\s*[,;]\s*|\s+)0x[0-9A-Fa-f]{1,2})*\s*[,;]?\s*$/.test(body))throw new Error(LANG==='en'?'Invalid address or XML data':'Неверный адрес или данные XML');return body.match(/0x[0-9A-Fa-f]{1,2}/g)};
+ // Keep UTF-16 offsets into the original XML for byte-preserving export.
+ const xml=text.replace(/<!--[\s\S]*?(?:-->|$)|<\?[\s\S]*?(?:\?>|$)|<!\[CDATA\[[\s\S]*?(?:\]\]>|$)/g,s=>' '.repeat(s.length));
+
   const re=/<PARAMETER_DATA\b([^>]*)>([^<]*)<\/PARAMETER_DATA>/g;const blocks=[];let m;
-  while((m=re.exec(text))){
+  while((m=re.exec(xml))){
     const attrs={};m[1].replace(/(\w+)="([^"]*)"/g,(_,k,v)=>{attrs[k]=v});
     const start=parseInt(attrs.START_ADDRESS,16);
-    const toks=m[2].match(/0x[0-9A-Fa-f]{1,2}/g)||[];
+    const toks=readBlock(attrs.START_ADDRESS,m[2]);
     const bytes=Uint8Array.from(toks.map(t=>parseInt(t,16)));
     blocks.push({start,attrs,orig:bytes,cur:bytes.slice(),cStart:m.index+m[0].indexOf('>')+1,cEnd:m.index+m[0].lastIndexOf('<'),lower:/0x[0-9a-f]*[a-f]/.test(m[2]),crc0:crcOk(bytes)});
   }
   if(!blocks.length){ // формат VCP/ZDC: <DATENBEREICH> … <START-ADR>, <DATEN>
     const rz=/<DATENBEREICH>([\s\S]*?)<\/DATENBEREICH>/g;let z;
-    while((z=rz.exec(text))){
+    while((z=rz.exec(xml))){
       const inner=z[1],base=z.index+'<DATENBEREICH>'.length;
       const sa=/<START-ADR>([^<]*)</.exec(inner),nm=/<DATEN-NAME>([^<]*)</.exec(inner),dm=/<DATEN>([^<]*)<\/DATEN>/.exec(inner);
       if(!sa||!dm)continue;
-      const toks=dm[1].match(/0x[0-9A-Fa-f]{1,2}/g)||[];const bytes=Uint8Array.from(toks.map(t=>parseInt(t,16)));
+      const toks=readBlock(sa[1],dm[1]);const bytes=Uint8Array.from(toks.map(t=>parseInt(t,16)));
       const cStart=base+dm.index+'<DATEN>'.length;
       blocks.push({start:parseInt(sa[1],16),attrs:{START_ADDRESS:sa[1],ZDC_NAME:nm?nm[1]:'',DIAGNOSTIC_ADDRESS:''},orig:bytes,cur:bytes.slice(),cStart,cEnd:cStart+dm[1].length,lower:/0x[0-9a-f]*[a-f]/.test(dm[1]),crc0:crcOk(bytes)});
     }
   }
   if(!blocks.length)throw new Error(`File «${name}» has no parametrization blocks (PARAMETER_DATA or DATENBEREICH)`);
   blocks.sort((a,b)=>a.start-b.start);
+  if(blocks.some(b=>!Number.isSafeInteger(b.start)||!b.orig.length)||new Set(blocks.map(b=>b.start)).size!==blocks.length)
+    throw Error(LANG==='en'?'Invalid or duplicate block address':'Неверный или повторяющийся адрес блока');
   blocks.forEach(tagBlock);
+  if(blocks.filter(b=>b.L&&!b.L.cmpOnly).length>1)throw Error(LANG==='en'?'Multiple compatible blocks':'Несколько подходящих блоков');
   return {name,text,blocks,zdc:blocks[0].attrs.ZDC_NAME||'—',diag:blocks[0].attrs.DIAGNOSTIC_ADDRESS||''};
 }
 async function readAny(file){
@@ -3151,11 +3212,16 @@ function updateCounters(){const n=changeList().length;$('#chgCnt').textContent=n
 
 /* ================= Сборка ================= */
 function build(){
+  if(pendingEdits.size){showPending();return}
+  const bMain=mainA();
+  if(!bMain||detectLayout({orig:bMain.cur,start:bMain.start})!==bMain.L||(bMain.attrs.DIAGNOSTIC_55ESS&&!/^(?:0x)?0*55$/i.test(bMain.attrs.DIAGNOSTIC_55ESS))){
+    toast(LANG==='en'?'Check the dataset structure and diagnostic address':'Проверьте структуру параметрии и диагностический адрес');return
+  }
   const W=warnings(),nw=FIELDS.filter(visible).flatMap(f=>W[f.a]||[]).filter(w=>w.lvl==='warn').length;
   if(nw&&!confirm(`There are warnings (${nw}). Build the file anyway?`))return;
   let text=MAIN.text;
-  for(const b of [...MAIN.blocks].sort((a,b)=>b.cStart-a.cStart)){fixCrc(b.cur);let k=0;
-    const seg=text.slice(b.cStart,b.cEnd).replace(/0x[0-9A-Fa-f]{1,2}/g,()=>{const h=hex2(b.cur[k++]);return '0x'+(b.lower?h.toLowerCase():h)});
+  for(const b of [...MAIN.blocks].sort((a,b)=>b.cStart-a.cStart)){if(b.crc0&&!b.cur.some((x,i)=>x!==b.orig[i]))continue;fixCrc(b.cur);let k=0;
+    const seg=text.slice(b.cStart,b.cEnd).replace(/<!--[\s\S]*?-->|<\?[\s\S]*?\?>|<!\[CDATA\[[\s\S]*?\]\]>|0x[0-9A-Fa-f]{1,2}/g,token=>{if(token.startsWith('<'))return token;const index=k++;if(b.orig[index]===b.cur[index])return token;const h=hex2(b.cur[index]);return '0x'+(b.lower?h.toLowerCase():h)});
     text=text.slice(0,b.cStart)+seg+text.slice(b.cEnd)}
   const chk=parseXml(text,'check');
   for(const b of MAIN.blocks){const c=blk(chk,b.start);if(!c||c.orig.length!==b.cur.length||!crcOk(c.orig)||c.orig.some((v,i)=>v!==b.cur[i])){toast('Self-check error — file not saved');return}}
@@ -3170,8 +3236,8 @@ function switchTab(t){S.tab=t;$$('.tab').forEach(b=>b.setAttribute('aria-selecte
 function applyExpert(){document.querySelector('.tab[data-tab="hex"]').hidden=!S.expert;if(!S.expert&&S.tab==='hex')S.tab='fields'}
 function renderAll(){renderFiles();$('#btnCmp').disabled=!MAIN;$('#btnBuild').disabled=!MAIN;renderNav();switchTab(S.tab);updateCounters()}
 async function loadMain(file){
-  try{if(MAIN&&changeList().length&&!confirm('There are unsaved changes. Open another file?'))return;
-    MAIN=(await readAny(file))[0];S.hexSel=null;S.open={};S.hexBlock=MAIN_BLOCK;rebuildIdx();
+  try{if(MAIN&&(changeList().length||pendingEdits.size)&&!confirm('There are unsaved changes. Open another file?'))return;
+    MAIN=(await readAny(file))[0];clearPending();S.hexSel=null;S.open={};S.hexBlock=MAIN_BLOCK;rebuildIdx();
     if(MAIN.diag&&!/^(55|4B)$/i.test(MAIN.diag.replace(/^0x0*/i,'')))toast(`Warning: block address ${MAIN.diag}, expected 0x55`);
     renderEditor()}catch(e){toast(e.message)}}
 async function loadCmp(files){for(const f of files){try{CMP.push(...await readAny(f))}catch(e){toast(e.message)}}renderEditor()}
@@ -3186,10 +3252,10 @@ function mount(signal) {
   $('#expert').checked=S.expert;applyExpert();
   on(document,'change',e=>{
     const t=e.target;
-    if(t.dataset.in){const f=FMAP[+t.dataset.in];const v=parseInput(f,t.value);if(v===null){t.classList.add('err');toast('Invalid value');return}apply(f,v)}
+    if(t.dataset.in){const f=FMAP[+t.dataset.in];const v=parseInput(f,t.value);if(v!==null)acceptInput(t);if(v===null){rememberInvalid(t);toast('Invalid value');return}apply(f,v)}
     else if(t.dataset.bit){const [a,i]=t.dataset.bit.split(':').map(Number);const f=FMAP[a];let v=cur(f);v=t.checked?(v|(1<<i)):(v&~(1<<i));apply(f,v)}
   });
-  on(document,'keydown',e=>{const t=e.target;if(t.dataset&&t.dataset.in&&e.key==='Escape'){const f=FMAP[+t.dataset.in];t.value=toInput(f,cur(f));t.classList.remove('err');t.blur()}});
+  on(document,'keydown',e=>{const t=e.target;if(t.dataset&&t.dataset.in&&e.key==='Escape'){const f=FMAP[+t.dataset.in];acceptInput(t);t.value=toInput(f,cur(f));t.classList.remove('err');t.blur()}});
   on(document,'click',e=>{
     const t=e.target.closest('[data-ref],[data-reset],[data-cmp],[data-bits],[data-goto],[data-psd]');if(!t)return;
     if(t.dataset.ref){e.preventDefault();gotoAddr(parseInt(t.dataset.ref,16))}
@@ -3211,7 +3277,7 @@ function mount(signal) {
   $('#fMain').onchange=e=>{if(e.target.files[0])loadMain(e.target.files[0]);e.target.value=''};
   $('#fCmp').onchange=e=>{loadCmp([...e.target.files]);e.target.value=''};
   $('#btnBuild').onclick=build;
-  $('#btnReset').onclick=()=>{if(!confirm('Restore all values to the original?'))return;MAIN.blocks.forEach(b=>{b.cur=b.orig.slice();if(b.L)ARRL.set(b.cur,b.L);CRCK.set(b.cur,b.crcK)});renderAll()};
+  $('#btnReset').onclick=()=>{if(!confirm('Restore all values to the original?'))return;clearPending();MAIN.blocks.forEach(b=>{b.cur=b.orig.slice();if(b.L)ARRL.set(b.cur,b.L);CRCK.set(b.cur,b.crcK)});renderAll()};
   on(window,'beforeunload',e=>{if(MAIN&&changeList().length){e.preventDefault();e.returnValue=''}});
   on(document,'dragover',e=>{e.preventDefault();document.body.classList.add('drop')});
   on(document,'dragleave',e=>{if(!e.relatedTarget)document.body.classList.remove('drop')});
